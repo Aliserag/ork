@@ -71,7 +71,7 @@ export const services = {
       name: 'Ship it',
       tag: 'AI products, agents and LLM bills',
       description:
-        'Most AI products die in the last 10 percent. Ork gets into the code with your engineers and drags yours over the line. Then it goes after the LLM bill.',
+        'The last 10 percent is the hard part. Ork gets into the code with your engineers and drags your product over the line. Then it goes after the LLM bill.',
       gets: ['AI features, agents and automations, live and in use', 'Your LLM bill split by feature and attacked, with quality tested before and after', 'A log of every run, so your engineers can check Ork’s work'],
       stat: { text: 'Anthropic’s own list prices: up to 90% off repeated input, 50% off batch jobs.', source: 'Anthropic docs', url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching' },
       act: 'Get mine shipped',
@@ -82,7 +82,7 @@ export const services = {
       name: 'Get named by ChatGPT',
       tag: 'AI search (GEO) and developer relations',
       description:
-        'Right now somebody is asking ChatGPT who to buy from. Ork asks the same questions until it’s clear why your rival wins. Then the pages AI reads about you get rewritten.',
+        'Right now somebody is asking ChatGPT who to buy from. Ork asks the same questions until it’s clear why your rival wins. Then Ork rewrites the pages AI reads about you.',
       gets: ['A map of where AI names you and where it names a rival', 'Docs that people and their agents can both follow', 'Selling to developers? Tutorials and a community that keep them around'],
       stat: { text: 'When Google shows an AI Overview, clicks to websites drop 38%.', source: 'Search Engine Journal, 2026', url: 'https://www.searchenginejournal.com/ai-overviews-cut-organic-clicks-38-field-study-finds/573145/' },
       act: 'See what AI says about me',
@@ -182,7 +182,7 @@ export const work: {
     },
     {
       name: 'Top 3 in IBM’s Call for Code',
-      text: 'CovidImpact was AI built to unlock $3B in relief for small businesses, founded by Ali in the first weeks of the pandemic. IBM picked it as one of the top three COVID-19 solutions in May 2020, and it won its category at UNESCO’s CodeTheCurve.',
+      text: 'Ali founded CovidImpact in the first weeks of the pandemic: AI built to unlock $3B in relief for small businesses. IBM picked it as one of the top three COVID-19 solutions in May 2020, and it won its category at UNESCO’s CodeTheCurve.',
       pattern: 'pairs',
       sources: [
         { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },
