@@ -5,7 +5,7 @@ import { Teeth } from '@/components/Teeth'
 import { Network, OrkSymbol } from '@/components/Network'
 import { Services } from '@/components/Services'
 
-const grounds = ['moss', 'green', 'lichen', 'moss'] as const
+const grounds = ['moss', 'lichen', 'green', 'moss'] as const
 
 export default function Page() {
   return (

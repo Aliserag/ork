@@ -75,7 +75,7 @@ export const services = {
       description:
         'We build the small version first, on your real data, typos and all. You see what breaks before you pay for the big one.',
       gets: ['Working agents and R&D prototypes', 'New models pitted against the one you run today', 'A straight answer: ship it, fix it or kill it'],
-      stat: { text: 'Only 28% of AI projects in IT operations fully met their ROI target.', source: 'Gartner, 2026', url: 'https://www.gartner.com/en/newsroom/press-releases/2026-04-07-gartner-says-artificial-intelligence-projects-in-infrastructure-and-operations-stall-ahead-of-meaningful-roi-returns' },
+      stat: { text: 'We build evals too. Ours took first of 32 at a 2026 hackathon.', source: 'See Rancor', url: 'https://rancor.litai.ca' },
       act: 'Test my idea',
     },
     {
@@ -159,23 +159,30 @@ export const work: {
   intro: string
   items: { name: string; text: string; stats?: { n: string; t: string }[]; pattern: Pattern; sources: { label: string; url: string }[] }[]
 } = {
-  headline: 'Where the muscle comes from.',
-  intro: 'Most of this came before the lab, which opened in 2026.',
+  headline: 'Award‑winning AI R&D.',
+  intro: 'Two AI wins in 2026, plus what we worked on at SAP and Flow. Most of it came before the lab, which opened in 2026.',
   items: [
     {
-      name: '99 of 100',
-      text: 'of the world’s largest companies are SAP customers. We worked on the machine learning inside SAP Analytics Cloud. What SAP’s customers report from it:',
+      name: '1st of 32',
+      text: 'at the Harvest Anti-Muslim Hate Hackathon. Rancor is our eval and benchmark for discrimination in AI. It shows which models fail, and publishes every answer so you can check.',
       stats: [
-        { n: '25 to 5', t: 'days to forecast sales' },
-        { n: '90%', t: 'less time on reports' },
-        { n: '3,000', t: 'users at one carmaker' },
+        { n: '337', t: 'test prompts' },
+        { n: '5', t: 'major AI models' },
+        { n: '3,185', t: 'scored answers' },
       ],
-      pattern: 'streams',
+      pattern: 'shield',
       sources: [
-        { label: 'SAP', url: 'https://www.sap.com/about/company/corporate-factsheet.html' },
-        { label: 'Graphic Packaging', url: 'https://blogs.sap.com/2019/06/04/drastically-reduce-sales-forecasting-time-by-over-5x-using-sap-analytics-cloud/' },
-        { label: 'Comfama', url: 'https://www.sap.com/asset/dynamic/2023/11/fe211623-9b7e-0010-bca6-c68f7e60039b.html' },
-        { label: 'Porsche', url: 'https://www.sap.com/canada/about/customer-stories/porsche.html' },
+        { label: 'Rancor leaderboard', url: 'https://rancor.litai.ca' },
+        { label: 'Rancor code', url: 'https://github.com/Aliserag/Rancor' },
+      ],
+    },
+    {
+      name: '9 winners, 354 entries',
+      text: 'and OpenBook was one of the nine picked by The Graph at ETHOnline 2026, where it also made the finals. It’s a marketplace where AI agents buy data and get their money back if it’s stale.',
+      pattern: 'pairs',
+      sources: [
+        { label: 'The Graph, 2026', url: 'https://thegraph.com/blog/q3-2026-in-review/' },
+        { label: 'OpenBook code', url: 'https://github.com/Aliserag/OpenBook' },
       ],
     },
     {
@@ -193,26 +200,19 @@ export const work: {
       ],
     },
     {
-      name: '9 winners, 354 entries',
-      text: 'and OpenBook was one of the nine picked by The Graph at ETHOnline 2026, where it also made the finals. It’s a marketplace where AI agents buy data and get their money back if it’s stale.',
-      pattern: 'pairs',
-      sources: [
-        { label: 'The Graph, 2026', url: 'https://thegraph.com/blog/q3-2026-in-review/' },
-        { label: 'OpenBook code', url: 'https://github.com/Aliserag/OpenBook' },
-      ],
-    },
-    {
-      name: '1st of 32',
-      text: 'at the Harvest Anti-Muslim Hate Hackathon. Rancor is our eval and benchmark for discrimination in AI. It shows which models fail, and publishes every answer so you can check.',
+      name: '99 of 100',
+      text: 'of the world’s largest companies are SAP customers. We worked on the machine learning inside SAP Analytics Cloud. What SAP’s customers report from it:',
       stats: [
-        { n: '337', t: 'test prompts' },
-        { n: '5', t: 'major AI models' },
-        { n: '3,185', t: 'scored answers' },
+        { n: '25 to 5', t: 'days to forecast sales' },
+        { n: '90%', t: 'less time on reports' },
+        { n: '3,000', t: 'users at one carmaker' },
       ],
-      pattern: 'shield',
+      pattern: 'streams',
       sources: [
-        { label: 'Rancor leaderboard', url: 'https://rancor.litai.ca' },
-        { label: 'Rancor code', url: 'https://github.com/Aliserag/Rancor' },
+        { label: 'SAP', url: 'https://www.sap.com/about/company/corporate-factsheet.html' },
+        { label: 'Graphic Packaging', url: 'https://blogs.sap.com/2019/06/04/drastically-reduce-sales-forecasting-time-by-over-5x-using-sap-analytics-cloud/' },
+        { label: 'Comfama', url: 'https://www.sap.com/asset/dynamic/2023/11/fe211623-9b7e-0010-bca6-c68f7e60039b.html' },
+        { label: 'Porsche', url: 'https://www.sap.com/canada/about/customer-stories/porsche.html' },
       ],
     },
   ],
