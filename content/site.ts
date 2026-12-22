@@ -178,7 +178,7 @@ export const work: {
     },
     {
       name: '9 winners, 354 entries',
-      text: 'and OpenBook was one of the nine picked by The Graph at ETHOnline 2026, where it also made the finals. It’s a marketplace where AI agents buy data and get their money back if it’s stale.',
+      text: 'and OpenBook was one of the nine picked by The Graph at ETHOnline 2026, where it also made the finals. It’s a marketplace where AI agents buy data with crypto, and a smart contract refunds them if it’s stale.',
       pattern: 'pairs',
       sources: [
         { label: 'The Graph, 2026', url: 'https://thegraph.com/blog/q3-2026-in-review/' },
