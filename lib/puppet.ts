@@ -68,7 +68,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     const [lx, ly] = f.lens
     const zoom = 1 + 0.035 * Math.sin(m.t * 1.3) - m.heat * 0.16 + m.flash * 0.12
     const w = f.lensW * zoom
-    g.drawImage(art.eyes, (f.tile + 1) * 96, 0, 96, 96, lx - w / 2 + m.ex * 0.6, ly - w / 2 + m.ey * 0.6, w, w)
+    g.drawImage(art.eyes, (f.tile + 1) * 96, 0, 96, 96, lx - w / 2 + m.ex * 1.1, ly - w / 2 + m.ey * 1.1, w, w)
     g.strokeStyle = `rgba(${MINT}, ${0.35 + m.heat * 0.45})`
     g.lineWidth = 1.5
     for (let k = 0; k < 3; k++) {
@@ -77,7 +77,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
       g.arc(lx, ly, f.lensW * 0.58, a, a + 0.75)
       g.stroke()
     }
-    glow(lx + m.ex * 0.6, ly + m.ey * 0.6, 34 + m.heat * 10 + m.flash * 30, 0.32 + 0.1 * Math.sin(m.t * 2.1) + m.heat * 0.25 + m.flash * 0.6)
+    glow(lx + m.ex * 1.1, ly + m.ey * 1.1, 34 + m.heat * 10 + m.flash * 30, 0.32 + 0.1 * Math.sin(m.t * 2.1) + m.heat * 0.25 + m.flash * 0.6)
   }
 
   function machine(f: typeof FACE, m: Mood, dx: number, dy: number) {
@@ -127,8 +127,8 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
   /** The portrait, or the giant with his mouth open. Units: 400 wide, origin at the art's corner. */
   function head(giant: boolean, m: Mood) {
     const f = giant ? ROAR_FACE : FACE
-    const lx = m.ex * 0.9, ly = m.ey * 0.9 + m.anger * 3 - m.breath * 1.6
-    const drop = m.drop + m.breath * (giant ? 4 : 6.5)
+    const lx = m.ex * 1.4, ly = m.ey * 1.3 + m.anger * 3 - m.breath * 3.5
+    const drop = m.drop + m.breath * (giant ? 5 : 15)
     if (!giant) {
       g.save()
       g.translate(HINGE[0] + lx, HINGE[1] + ly)
@@ -186,11 +186,11 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     let turn = m.ex * 0.004
     if (n === 3 && a >= 0) turn += a < 0.35 ? -0.13 * Math.sin((a / 0.35) * 1.57) : a < 0.45 ? -0.13 + 0.42 * ((a - 0.35) / 0.1) : 0.29 * (1 - (a - 0.45) / 0.55) ** 2
     g.rotate(turn)
-    g.scale(1 - m.breath * 0.004, 1 + m.breath * 0.014 + m.flash * 0.015)
+    g.scale(1 - m.breath * 0.004, 1 + m.breath * 0.022 + m.flash * 0.015)
     g.translate(-50 + m.ex * 0.12, -97)
     part(name)
     const patch = jawPatch(name, jaw)
-    const heave = 0.15 + m.breath * 0.75 + (n === 4 || n === 6 ? pulse(a, 0, 0.8) * 1.3 : 0)
+    const heave = 0.1 + m.breath * 1.15 + (n === 4 || n === 6 ? pulse(a, 0, 0.8) * 1.3 : 0)
     g.drawImage(patch, jaw[0] - jaw[2], jaw[1] - jaw[3] + heave, jaw[2] * 2, jaw[3] * 2)
     glow(lens[0] + m.ex * 0.07, lens[1] + m.ey * 0.07, 8 + m.heat * 3 + m.flash * 8, 0.35 + 0.12 * Math.sin(m.t * 2) + m.heat * 0.3 + m.flash * 0.6)
     glow(bulb[0], bulb[1], 5 + m.flash * 7, 0.35 + 0.35 * Math.max(0, Math.sin(m.t * 3)) + m.flash)

@@ -49,7 +49,7 @@
 .net > svg { pointer-events: none; }
 
 /* The stage for the services: odd ones stand right, even ones left. */
-#service-diagram .net { width: min(55vw, 94svh, 940px); aspect-ratio: 1; margin-inline: auto max(0.5rem, calc((100vw - var(--wide)) / 2 - 5rem)); }
+#service-diagram .net { width: min(53vw, 94svh, 940px); aspect-ratio: 1; margin-inline: auto max(4rem, calc((100vw - var(--wide)) / 2 - 3rem)); }
 #service-diagram .net:is([data-state='2'], [data-state='4'], [data-state='6']) { margin-inline: max(-3rem, calc((100vw - var(--wide)) / 2 - 9rem)) auto; }
 /* Without JavaScript, every service shows its own drawing. */
 @media (scripting: none) { .service-stage { display: none !important; } .service-still { display: block !important; } }
