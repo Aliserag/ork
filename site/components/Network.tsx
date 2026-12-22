@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { diagram } from '@/content/site'
-import { NUT, ROAR, bend, build, hex, labelY, type Shape } from '@/lib/network'
-import { HEAD, HEAD_C, HEAD_R } from '@/lib/ork'
+import { NUT, bend, build, hex, labelY, type Shape } from '@/lib/network'
+import { ART, HEAD_C, HEAD_R, src } from '@/lib/ork'
 
 const f1 = (n: number) => Math.round(n * 10) / 10
 const TONES = ['var(--soft)', 'var(--thread)', 'var(--ink)', 'var(--dim)']
@@ -54,7 +54,7 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
         {cells.map((c, i) => c.hollow && <circle key={i} cx={f1(c.x)} cy={f1(c.y)} r={f1(c.r)} fill="var(--ground)" stroke="var(--thread)" strokeWidth="1.5" strokeDasharray={c.r > 8 ? '4 4' : undefined} />)}
         {Object.entries(nuts).map(([tone, d]) => <path key={tone} d={d} fill={TONES[Number(tone)]} />)}
         <path d={holes} stroke="var(--ground)" strokeWidth="4" strokeLinecap="round" />
-        {f.core && <use href={f.open ? '#ork-roar' : '#ork'} transform={`translate(${f1(core.x)} ${f1(core.y)}) scale(${core.r / HEAD_R}) translate(-200 ${-HEAD_C})`} />}
+        {f.core && <use href={shape === 'mark' ? '#ork-roar' : '#ork'} transform={`translate(${f1(core.x)} ${f1(core.y)}) scale(${core.r / HEAD_R}) translate(-200 ${-HEAD_C})`} />}
         {f.labels.map((l) => (
           <text key={l.key} x={f1(cells[l.i].x)} y={f1(cells[l.i].y + labelY(l) + 4)} textAnchor="middle">{diagram.labels[l.key]}</text>
         ))}
@@ -67,15 +67,10 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
 export function OrkSymbol() {
   return (
     <svg width="0" height="0" className="absolute" aria-hidden="true">
-      {[0, ROAR].map((open) => (
-        <g key={open} id={open ? 'ork-roar' : 'ork'}>
-          {open > 0 && HEAD.map((p, i) => p.rim && <path key={i} d={p.d} fill="none" stroke="var(--color-lichen)" strokeWidth={p.w! + 8} strokeMiterlimit="3" transform={p.part === 'jaw' ? `translate(0 ${open})` : undefined} />)}
-          {HEAD.map((p, i) => (
-            <path key={i} d={p.d} fill={p.fill ?? 'none'} stroke={p.stroke} strokeWidth={p.w} opacity={p.alpha} strokeMiterlimit="3"
-              transform={!open ? undefined : p.part === 'jaw' ? `translate(0 ${open})` : p.part === 'mouth' ? `translate(0 240) scale(1 ${1 + open / 80}) translate(0 -240)` : undefined} />
-          ))}
-        </g>
-      ))}
+      {(['ork', 'roar'] as const).map((name) => {
+        const [x, y, width, height] = ART[name]
+        return <image key={name} id={name === 'ork' ? 'ork' : 'ork-roar'} href={src(name)} x={x} y={y} width={width} height={height} />
+      })}
     </svg>
   )
 }

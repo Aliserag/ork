@@ -82,9 +82,9 @@ export default function Page() {
 
       <section data-ground="moss" aria-labelledby="contact-title" className="overflow-x-clip pt-24 pb-36 lg:pt-28 lg:pb-44">
         <Teeth n={6} />
-        <div className="relative left-1/2 aspect-square -ml-[24rem] w-[48rem] lg:-ml-[25rem] lg:w-[50rem]">
+        <div className="relative left-1/2 aspect-square -ml-[26rem] w-[52rem] lg:-ml-[28rem] lg:w-[56rem]">
           <Network shape="mark" w={800} h={800} className="absolute inset-0" />
-          <div id="contact" className="pointer-events-none absolute inset-x-[35.5%] top-[55%] bottom-[21%] z-2 flex scroll-mt-[28rem] lg:scroll-mt-[30rem] flex-col items-center justify-center text-center *:pointer-events-auto">
+          <div id="contact" className="pointer-events-none absolute inset-x-[36.5%] top-[50.5%] bottom-[28.5%] z-2 flex scroll-mt-[25rem] lg:scroll-mt-[28.5rem] flex-col items-center justify-center text-center *:pointer-events-auto">
             <h2 id="contact-title" className="section-title">{contact.headline}</h2>
             <p className="mt-2">{contact.line}</p>
             <p className="max-w-full font-display text-[1.125rem] font-semibold lg:text-[1.25rem]">

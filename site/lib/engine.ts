@@ -1,6 +1,6 @@
 import { diagram } from '@/content/site'
 import { LANES, N, NUT, RINGS, RING_R, SHIELD_BODY, SHIELD_EDGE, bend, build, hex, inShield, labelY, shieldBox, type Formation, type Shape } from './network'
-import { HEAD, HEAD_C, HEAD_R } from './ork'
+import { ART, EYES, HEAD_C, HEAD_R, IRIS, src } from './ork'
 import { TEETH, TEETH_H, teethShift } from './teeth'
 
 type Ground = 'field' | 'moss' | 'green' | 'lichen'
@@ -20,13 +20,25 @@ const FALL = 0.2 // seconds the ork takes to land
 const NOTCH = 0.209 // one ratchet step of a ring, 12 degrees
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
-export function startNetwork(canvas: HTMLCanvasElement) {
+type Art = Record<string, HTMLImageElement>
+/** The parts of the ork needed at the top of the page. The roaring parts load on their own time. */
+export async function loadArt(): Promise<Art> {
+  const art: Art = {}
+  const get = (name: string) => { const i = new Image(); i.src = src(name); art[name] = i; return i.decode().catch(() => {}) }
+  await Promise.all(['skull', 'jaw', 'iris'].map(get))
+  void get('roar-head')
+  void get('roar-jaw')
+  return art
+}
+
+export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   const g = canvas.getContext('2d')
   if (!g) return () => {}
   const root = document.documentElement
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const font = getComputedStyle(document.body).fontFamily
-  const head = HEAD.map((p) => ({ ...p, path: new Path2D(p.d) }))
+  const openings = EYES.map((e) => new Path2D('M' + e.opening.map((q) => q.join(' ')).join('L') + 'Z'))
+  const cavity = (drop: number) => new Path2D(`M88 215 L312 215 L306 ${285 + drop} L262 ${318 + drop} L138 ${318 + drop} L94 ${285 + drop} Z`)
   const anchors = [...document.querySelectorAll<HTMLElement>('[data-net]')]
   const bands = [...document.querySelectorAll<HTMLElement>('[data-ground]')].map((el) => {
     const teeth = el.querySelector<HTMLElement>(':scope > [data-teeth]')
@@ -158,13 +170,13 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         if (shape === 'rings') wait[i] += Math.max(0, c.g ?? 0) * 0.05
       }
     })
-    if (jump) { mix = 1; landed = true; ring = form.ring; hang = form.open }
+    if (jump) { mix = 1; landed = true; ring = form.ring; hang = 0 }
     else { mix = moved && speed > 2500 ? 0.4 : 0; landed = false }
     if (shape === 'mark' && moved && !jump) {
       // Skull from above, jaw from below: he closes around the address without crossing it.
       const s = form.cells[0].r / HEAD_R
       x[0] = tx[0]; y[0] = ty[0] - 460; vx[0] = vy[0] = wait[0] = 0; r[0] = form.cells[0].r
-      hang = form.open + 900 / s
+      hang = 900 / s
     }
     if (first && !still.matches && shape === 'hero' && scrollY < innerHeight * 0.5) {
       // The ork drops in from above; everything else waits at the point of impact.
@@ -293,19 +305,19 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     if (i !== undefined) knock(i, x[i] - px, y[i] - py)
   }
 
-  function crack(px: number, py: number) {
+  function crack(px: number, py: number, size = 1) {
     const turn = Math.random() * 6
     cracks.push({
       x: px, y: py, t: 0,
       lines: Array.from({ length: 5 }, (_, k) => {
         // Main fractures, each splitting once.
-        const main = fracture(0, 0, turn + (k * Math.PI * 2) / 5 + (Math.random() - 0.5) * 0.7, 5, 18)
+        const main = fracture(0, 0, (size > 2.5 ? 0.1 + (k * 2.94) / 4 : turn + (k * Math.PI * 2) / 5) + (Math.random() - 0.5) * (size > 2.5 ? 0.3 : 0.7), 5, 18 * size)
         const from = main[2]
-        return [main, [from, ...fracture(from[0], from[1], Math.atan2(from[1], from[0]) + (k % 2 ? 0.9 : -0.9), 3, 11).slice(1)]]
+        return [main, [from, ...fracture(from[0], from[1], Math.atan2(from[1], from[0]) + (k % 2 ? 0.9 : -0.9), 3, 11 * size).slice(1)]]
       }).flat(),
       shards: Array.from({ length: 9 }, () => {
         const a = Math.random() * 6.3, v = 160 + Math.random() * 300
-        return { x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220, s: 4 + Math.random() * 8, a }
+        return { x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220, s: (4 + Math.random() * 8) * size, a }
       }),
     })
   }
@@ -333,7 +345,10 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     if (held < 0) return
     const v = Math.hypot(vx[held], vy[held])
     if (v > 2600) { vx[held] *= 2600 / v; vy[held] *= 2600 / v }
-    if (thrown && v > 850 && form!.cells[held].r > 12) {
+    if (thrown && moved < 6 && shape === 'tables') {
+      const i = held
+      knock(i, bw / 2 - (x[i] - ax) || 1, bh / 2 - (y[i] - ay) || 1)
+    } else if (thrown && v > 850 && form!.cells[held].r > 12) {
       // Thrown hard enough, it flies until it hits something.
       const k = clamp(v, 1500, 2600) / v
       vx[held] *= k; vy[held] *= k
@@ -460,7 +475,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     age += dt
     mix = Math.min(1, mix + dt / 0.7)
     ring += (form!.ring - ring) * Math.min(1, dt * 9)
-    hang += (form!.open - hang) * Math.min(1, dt * 11)
+    hang -= hang * Math.min(1, dt * 11)
     rules(dt)
 
     // The new shape hits home.
@@ -486,7 +501,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         y[0] = ty[0]; vy[0] = 420; squash = 1
         bite = 0.2
         impact(14, 0.06)
-        crack(tx[0], ty[0] + cells[0].r * 1.05)
+        crack(tx[0], ty[0] + cells[0].r, 2.6)
         const title = document.querySelector('[data-swell]')
         title?.classList.add('jolt')
       }
@@ -507,7 +522,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         zoom = 1.14; jaw = 0; anger = 1; sated = 0.9; burst = 1
         impact(17, 0.08)
         const s = cells[0].r / HEAD_R
-        cracks.push({ x: 0, y: 0, t: 0, lines: [], shards: [74, 126, 274, 326].map((u) => ({ x: x[0] + (u - 200) * s, y: y[0] + (330 + hang - HEAD_C) * s, vx: (u - 200) * 5, vy: -520 - u, s: 15, a: u })) })
+        cracks.push({ x: 0, y: 0, t: 0, lines: [], shards: [74, 126, 274, 326].map((u) => ({ x: x[0] + (u - 200) * s, y: y[0] + (400 - HEAD_C) * s, vx: (u - 200) * 5, vy: -520 - u, s: 15, a: u })) })
         if (angry.length >= 3) angry = []
       } else {
         zoom += (1 - zoom) * Math.min(1, dt * 9)
@@ -607,7 +622,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
           if (hitX || hitY) {
             squash = core ? 1 : 0
             impact(core ? 15 : 9, 0.06)
-            crack(x[i] + hitX * R, y[i] + hitY * R)
+            crack(x[i] + hitX * R, y[i] + hitY * R, core ? 2.4 : 1.2)
             wave(x[i], y[i], 2)
           }
           vx[i] = vy[i] = 0
@@ -673,38 +688,50 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     calm = fast < 1.5 && mix === 1 && !busy ? calm + dt : 0
   }
 
-  function drawHead(k: number) {
+  function part(name: keyof typeof ART | 'iris', dx = 0, dy = 0) {
+    const img = art[name]
+    if (!img?.complete || !img.naturalWidth || name === 'iris') return
+    const [px, py, w, h] = ART[name]
+    g!.drawImage(img, px + dx, py + dy, w, h)
+  }
+
+  function drawHead() {
     const s = r[0] / HEAD_R
+    const giant = shape === 'mark'
     g!.save()
     g!.translate(x[0], y[0])
     g!.rotate(tilt)
     g!.scale(s, s)
-    let drop = hang + jaw * (shape === 'mark' ? 32 : 58) - (shape === 'mark' ? anger * 6 : 0)
-    if (shape === 'mark') {
+    let drop = hang + jaw * (giant ? 20 : 62) - (giant ? anger * 6 : 0)
+    if (giant) {
       // The jaw may never rise past the address, wherever the skull is.
-      drop = Math.max(drop, form!.open - 8 + (ty[0] - y[0]) / s)
-      g!.translate(0, 120); g!.scale(zoom, zoom); g!.translate(0, -120)
+      drop = Math.max(drop, -7 + (ty[0] - y[0]) / s)
+      g!.translate(0, 105); g!.scale(zoom, zoom); g!.translate(0, -105)
     }
-    if (squash) { g!.translate(0, 160); g!.scale(1 + squash * 0.07, 1 - squash * 0.1); g!.translate(0, -160) }
-    g!.translate(-200, -HEAD_C - jaw * 9 - (lunge >= 0 && zoom < 1 ? (1 - zoom) * 420 : 0))
-    g!.miterLimit = 3
-    g!.lineCap = 'butt'
-    if (shape === 'mark') {
-      // On a dark ground the outline disappears, so a pale rim holds the head together.
-      g!.strokeStyle = L
-      for (const p of head) if (p.rim) { g!.save(); if (p.part === 'jaw') g!.translate(0, drop); g!.lineWidth = p.w! + 8; g!.stroke(p.path); g!.restore() }
-    }
-    for (const p of head) {
-      g!.save()
-      if (p.part === 'jaw') g!.translate(0, drop)
-      if (p.part === 'mouth') { g!.translate(0, 240); g!.scale(1, 1 + drop / 80); g!.translate(0, -240) }
-      if (p.part === 'eye') { g!.translate(ex, ey + 200 + anger * 5); g!.scale(1, 1 - anger * 0.38); g!.translate(0, -200) }
-      if (p.part === 'brow') g!.translate(0, anger * 8)
-      g!.globalAlpha = (p.alpha ?? 1) * k
-      if (p.stroke) { g!.strokeStyle = p.stroke; g!.lineWidth = p.w!; }
-      if (p.fill) { g!.fillStyle = p.fill; g!.fill(p.path) }
-      if (p.stroke) g!.stroke(p.path)
-      g!.restore()
+    if (squash) { g!.translate(0, 190); g!.scale(1 + squash * 0.07, 1 - squash * 0.1); g!.translate(0, -190) }
+    g!.translate(-200, -HEAD_C - jaw * (giant ? 5 : 12) - (lunge >= 0 && zoom < 1 ? (1 - zoom) * 420 : 0))
+    // The skull leans towards what he is watching, the jaw a little less, which gives the head depth.
+    const lx = ex * 0.9, ly = ey * 0.9 + anger * 3
+    if (giant) {
+      part('roar-head', lx, ly)
+      part('roar-jaw', lx * 0.4, drop + ly * 0.4)
+    } else {
+      if (drop > 4) {
+        g!.fillStyle = '#071410'
+        g!.fill(cavity(drop))
+      }
+      part('skull', lx, ly)
+      EYES.forEach(({ iris: [ix, iy] }, k) => {
+        g!.save()
+        g!.translate(lx, ly)
+        g!.clip(openings[k])
+        const img = art.iris
+        if (img.naturalWidth) g!.drawImage(img, k * 104, 0, 104, 104, ix - IRIS / 2 + ex * 0.75, iy - IRIS / 2 + ey * 0.55, IRIS, IRIS)
+        // Lids close in when he is angry.
+        if (anger) { g!.fillStyle = '#071410'; g!.fillRect(ix - 20, iy - 20, 40, 14 + anger * 5) }
+        g!.restore()
+      })
+      part('jaw', lx * 0.4, drop + ly * 0.4)
     }
     g!.restore()
   }
@@ -824,10 +851,11 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         g.strokeStyle = g.fillStyle = ink.tones[2]
         g.lineJoin = 'miter'
         for (const c of cracks) {
+          const wide = c.lines[0] ? Math.hypot(...c.lines[0][c.lines[0].length - 1]) / 80 : 1
           const grown = Math.min(1, c.t / 0.06)
           const left = Math.max(0, 1 - c.t / 0.9)
           for (const l of c.lines) for (let k = 1; k < l.length; k++) {
-            g.lineWidth = Math.max(0.4, 6 * left * (1 - k / l.length))
+            g.lineWidth = Math.max(0.4, (4 + 4 * wide) * left * (1 - k / l.length))
             g.beginPath()
             g.moveTo(c.x + l[k - 1][0] * grown, c.y + l[k - 1][1] * grown)
             g.lineTo(c.x + l[k][0] * grown, c.y + l[k][1] * grown)
@@ -836,7 +864,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         }
       }
 
-      if (form.core) drawHead(1)
+      if (form.core) drawHead()
       g.fillStyle = ink.tones[2]
       for (const c of cracks) {
         const left = Math.max(0, 1 - c.t / 0.9)

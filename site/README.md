@@ -16,7 +16,8 @@ One-page site. Next.js static export, TypeScript, Tailwind CSS v4.
 - `content/site.ts`: every visible string.
 - `lib/network.ts`: the shape the cells take in each section. Pure, used by server and browser.
 - `lib/engine.ts`: canvas physics, input and drawing.
-- `lib/ork.ts`, `lib/mark.ts`, `lib/teeth.ts`: the ork, the logo and the torn section edges. Original artwork.
+- `public/ork/` and `lib/ork.ts`: the ork's painted parts (skull, jaw, eyes, roar) and how they fit together.
+- `lib/mark.ts`, `lib/teeth.ts`: the logo and the torn section edges.
 - `components/Network.tsx`: the server-drawn version, shown without JavaScript.
 
 Motion stops when nothing is happening. With reduced motion on, shapes change instantly and nothing moves by itself.

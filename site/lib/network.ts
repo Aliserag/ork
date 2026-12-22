@@ -17,7 +17,7 @@ export type Cell = {
 export type LabelKey = 'platform' | 'team' | 'prototype' | 'shipped' | 'outside' | 'partner' | 'builder'
 /** ext is how far the labeled group reaches, so the text always clears it. */
 export type Label = { i: number; key: LabelKey; up: boolean; ext: number; intro?: boolean }
-export type Formation = { cells: Cell[]; labels: Label[]; ring: number; core: boolean; tie: number; open: number }
+export type Formation = { cells: Cell[]; labels: Label[]; ring: number; core: boolean; tie: number }
 export type Shape = 'hero' | 'service' | 'streams' | 'shield' | 'pairs' | 'tables' | 'rings' | 'mark'
 
 const TAU = Math.PI * 2
@@ -30,7 +30,7 @@ const rnd = (i: number, salt = 0) => {
 
 export function build(shape: Shape, w: number, h: number, state = 0): Formation {
   const cells: Cell[] = Array.from({ length: N }, () => ({ x: 0, y: 0, r: 0, p: -1, tone: 0 }))
-  const f: Formation = { cells, labels: [], ring: 0, core: false, tie: 0.8, open: 0 }
+  const f: Formation = { cells, labels: [], ring: 0, core: false, tie: 0.8 }
   ;({ hero, service, streams, shield, pairs, tables, rings, mark })[shape](f, w, h, state)
   return f
 }
@@ -61,18 +61,18 @@ function polar(c: Cell, r: number, a: number) {
 
 /** Hero: a lichen rosette, fine and dense at the core, open and heavy at the rim. */
 function hero(f: Formation, w: number, h: number) {
-  Object.assign(f.cells[0], { x: 300, y: 300, r: 88, tone: 2 })
+  Object.assign(f.cells[0], { x: 300, y: 300, r: 108, tone: 2 })
   const placed: { i: number; r: number }[] = []
   ;[218, 322, 90].forEach((deg, j) => {
-    polar(f.cells[TEAM + j], 146, rad(deg))
+    polar(f.cells[TEAM + j], 170, rad(deg))
     Object.assign(f.cells[TEAM + j], { r: 11, p: 0, tone: 0 })
-    placed.push({ i: TEAM + j, r: 146 })
+    placed.push({ i: TEAM + j, r: 170 })
   })
   const small = Math.min(w, h) < 420
   const ids = Array.from({ length: N - 4 }, (_, k) => 4 + k).filter((i) => !small || i % 5 > 1)
   // Lobes give the edge the ragged outline of a real lichen.
-  const reach = (a: number) => 278 + 26 * Math.sin(a * 5 + 1) + 16 * Math.sin(a * 9 + 2.4)
-  const notes = [[300, 300 - 118], [f.cells[3].x, f.cells[3].y + 32]]
+  const reach = (a: number) => 290 + 26 * Math.sin(a * 5 + 1) + 16 * Math.sin(a * 9 + 2.4)
+  const notes = [[300, 300 - 150], [f.cells[3].x, f.cells[3].y + 32]]
   const crosses = (a: Cell, b: Cell) => notes.some(([lx, ly]) => {
     for (let t = 0; t <= 1; t += 0.1) if (Math.abs(a.x + (b.x - a.x) * t - lx) < 32 && Math.abs(a.y + (b.y - a.y) * t - ly) < 11) return true
     return false
@@ -80,7 +80,7 @@ function hero(f: Formation, w: number, h: number) {
   ids.forEach((i, k) => {
     const t = (k + 1) / ids.length
     const a = k * GOLD + (rnd(i) - 0.5) * 0.4
-    let r = 122 + (reach(a) - 122) * Math.pow(t, 0.85) + (rnd(i, 1) - 0.5) * 10
+    let r = 146 + (reach(a) - 146) * Math.pow(t, 0.85) + (rnd(i, 1) - 0.5) * 10
     const c = f.cells[i]
     polar(c, r, a)
     // Keep clear of the two labels.
@@ -95,13 +95,14 @@ function hero(f: Formation, w: number, h: number) {
       if (d < score) { score = d; best = q.i }
     }
     // Near the head, run straight behind it. No long strays crossing the face.
-    c.p = score > 50 && r < 175 && !crosses(f.cells[0], c) ? 0 : best
-    if (c.p < 0) { c.r = 0; return }
+    c.p = score > 50 && r < 195 && !crosses(f.cells[0], c) ? 0 : best
+    // No long strays: a cell with nothing close to hold on to is left out.
+    if (c.p < 0 || (c.p > 0 && score > 58)) { c.p = -1; c.r = 0; return }
     c.r = 1.3 + t * 1.3 + (t > 0.72 ? rnd(i, 2) ** 2 * 6 : rnd(i, 2) * 0.9)
     c.tone = t > 0.4 ? 1 : 0
     placed.push({ i, r })
   })
-  f.labels.push({ i: 0, key: 'platform', up: true, ext: 100, intro: true })
+  f.labels.push({ i: 0, key: 'platform', up: true, ext: 137, intro: true })
   f.labels.push({ i: 3, key: 'team', up: false, ext: 11, intro: true })
   fit(f, w, h)
 }
@@ -165,7 +166,7 @@ function service(f: Formation, w: number, h: number, state: number) {
     reachDown[host] = Math.max(reachDown[host] ?? base.r, c.y - base.y + c.r)
   }
   const label = (i: number, key: LabelKey, up: boolean, intro = false) =>
-    f.labels.push({ i, key, up, intro, ext: i ? (up ? reachUp : reachDown)[i] : state ? 108 : 78 })
+    f.labels.push({ i, key, up, intro, ext: i ? (up ? reachUp : reachDown)[i] : state ? 108 : 88 })
   label(0, 'platform', true, state === 1)
   if (state !== 4 && state !== 6) label(TEAM + 2, 'team', false, state === 1 || trained)
   if (state === 2) label(PROTO + 1, 'prototype', false, true)
@@ -350,17 +351,16 @@ function rings(f: Formation, w: number, h: number) {
 }
 
 // The finale: the ork himself, huge and roaring, with every other cell thrown out around him.
-export const ROAR = 85 // how far the jaw hangs, in head units
-const LOOP: [number, number][] = [[200, 50], [140, 56], [80, 72], [2, 98], [0, 150], [10, 200], [28, 262 + ROAR * 0.4], [30, 306 + ROAR], [62, 366 + ROAR], [130, 400 + ROAR], [200, 406 + ROAR]]
+const LOOP: [number, number][] = [[200, 6], [135, 16], [92, 50], [4, 88], [8, 122], [42, 200], [54, 262], [50, 312], [56, 392], [86, 442], [136, 476], [200, 480]]
 
-/** Contact. The box is 440 head units square, with the head's x = 200 in its middle. */
+/** Contact. The box is 510 head units square, with the head's x = 200 in its middle. */
+const BOX = 510
 function mark(f: Formation, w: number, h: number) {
   f.tie = 0.25
   f.core = true
-  f.open = ROAR
-  const s = h / 440
+  const s = h / BOX
   const px = (x: number) => w / 2 + (x - 200) * s
-  const py = (y: number) => (y - 50) * s
+  const py = (y: number) => (y + 10) * s
   Object.assign(f.cells[0], { x: px(200), y: py(HEAD_C), r: HEAD_R * s, tone: 2 })
   const loop = [...LOOP, ...LOOP.slice(1, -1).reverse().map(([x, y]) => [400 - x, y] as [number, number])]
   let i = 1
@@ -368,9 +368,9 @@ function mark(f: Formation, w: number, h: number) {
   share.forEach((q, ringNo) => {
     const n = ringNo === 2 ? N - i : Math.round((N - 1) * q)
     const out = loop.map(([x, y]) => {
-      const dx = x - 200, dy = y - 270, d = Math.hypot(dx, dy)
+      const dx = x - 200, dy = y - 245, d = Math.hypot(dx, dy)
       const far = d + (17 + ringNo * (17 + ringNo * 4)) * (h < 900 ? 0.62 : 1)
-      return [px(200 + (dx / d) * far), py(270 + (dy / d) * far)] as [number, number]
+      return [px(200 + (dx / d) * far), py(245 + (dy / d) * far)] as [number, number]
     })
     const len = out.map(([x, y], k) => { const [bx, by] = out[(k + 1) % out.length]; return Math.hypot(bx - x, by - y) })
     const total = len.reduce((a, b) => a + b, 0)

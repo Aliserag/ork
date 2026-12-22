@@ -8,10 +8,11 @@ export function Living() {
     let stop: (() => void) | undefined
     let gone = false
     const load = async () => {
-      const [{ startNetwork }, { startSwell }] = await Promise.all([import('@/lib/engine'), import('@/lib/swell')])
+      const [{ startNetwork, loadArt }, { startSwell }] = await Promise.all([import('@/lib/engine'), import('@/lib/swell')])
+      const art = await loadArt()
       await document.fonts.ready
       if (gone || !canvas.current) return
-      const stops = [startNetwork(canvas.current), startSwell()]
+      const stops = [startNetwork(canvas.current, art), startSwell()]
       stop = () => stops.forEach((s) => s())
     }
     const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200))
