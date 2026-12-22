@@ -113,17 +113,17 @@ nav[data-ink] { transition: opacity 180ms; }
 @media (min-width: 1024px) {
   #build .service-words { z-index: auto; }
   #build .service-words p { position: relative; z-index: 2; }
-  .build-name { position: relative; z-index: 0; font-size: min(24vw, 46svh); line-height: 0.8; margin-left: -0.03em; white-space: nowrap; }
+  .name.build-name { position: relative; z-index: 0; font-size: min(24vw, 46svh, 30rem); line-height: 0.8; margin-left: -0.03em; white-space: nowrap; }
 }
 @media (min-width: 1600px) { .hero-title { font-size: 7.25rem; } .section-title { font-size: 4.5rem; } .big-name { font-size: 5.75rem; } .name { font-size: 5.25rem; } }
 
 /* The giant is sized to the screen, so his mouth and the address are seen together. */
 :root { --giant: 52rem; }
-@media (min-width: 1024px) { :root { --giant: min(66rem, 122svh); } }
+@media (min-width: 1024px) { :root { --giant: clamp(40rem, 94svh, 66rem); } }
 .giant { width: var(--giant); margin-left: calc(var(--giant) / -2); }
 /* The address, as wide as his jaw. Links to it land with his face above. */
-.email { margin-top: calc(var(--giant) * 0.085); scroll-margin-top: calc(100svh - 8.5rem); }
-@media (min-width: 1024px) { .email { margin-top: calc(var(--giant) * 0.115); } }
+.email { margin-top: calc(var(--giant) * 0.085); scroll-margin-top: calc(100svh - 7rem); }
+@media (min-width: 1024px) { .email { margin-top: calc(var(--giant) * 0.075); } }
 .email { white-space: nowrap; font-size: clamp(1.375rem, 7.2vw, 2.75rem); line-height: 1.1; font-variation-settings: 'wdth' 82, 'opsz' 96; font-weight: 800; }
 @media (min-width: 1024px) { .email { font-size: clamp(3rem, 4.4vw, 5.25rem); } }
 .email a { text-decoration-thickness: 3px; text-underline-offset: 6px; }

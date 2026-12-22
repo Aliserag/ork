@@ -42,7 +42,7 @@ export default function Page() {
           <Teeth n={1} />
           <div className="wrap over">
             <h2 id="work-title" className="section-title max-w-[14ch]">{work.headline}</h2>
-            <p className="lead mt-6">{work.intro}</p>
+            <p className="lead mt-6 text-balance">{work.intro}</p>
           </div>
         </div>
         {work.items.map((item, i) => {

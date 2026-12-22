@@ -211,30 +211,61 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     return (jaws[name + kind] = c)
   }
 
-  // Body without its head, plus the head moved, added together so the join never shows double.
+  // The body with a part cut out, plus that part moved, added together so nothing shows double.
   const stage = document.createElement('canvas'), sg = stage.getContext('2d')!
-  const bodies: Record<string, HTMLCanvasElement> = {}
-  function turned(name: Part, q: number[], hx: number, hy: number) {
-    const img = art[name], [x, y, w, h] = ART[name], k = size(img).w / w
-    const head = patchOf(name, q, 'head')
-    const left = (q[0] - q[2] - x) * k, up = (q[1] - q[3] - y) * k
-    if (!bodies[name]) {
-      const c = document.createElement('canvas')
-      c.width = size(img).w; c.height = size(img).h
-      const p = c.getContext('2d')!
-      p.drawImage(img, 0, 0)
-      p.globalCompositeOperation = 'destination-out'
-      p.translate(left, up)
-      p.scale(q[2] * k, q[3] * k)
-      p.fillStyle = softEdge(p)
-      p.fillRect(0, 0, 2, 2)
-      bodies[name] = c
+  const cuts: Record<string, HTMLCanvasElement> = {}
+  type Cut = { box: number[]; kind: string; dx: number; dy: number; wide: number }
+  const copy = (from: Art[string]) => {
+    const c = document.createElement('canvas')
+    c.width = size(from).w; c.height = size(from).h
+    const p = c.getContext('2d')!
+    p.drawImage(from, 0, 0)
+    return [c, p] as const
+  }
+  function assemble(name: Part, parts: Cut[]) {
+    const [x, y, w, h] = ART[name], k = size(art[name]).w / w
+    let base = art[name], key: string = name
+    const pieces: HTMLCanvasElement[] = []
+    for (const { box: [cx, cy, rx, ry], kind } of parts) {
+      key += kind
+      if (!cuts[key + '-']) {
+        const [rest, p] = copy(base), [piece, q] = copy(base)
+        for (const [ctx, mode] of [[p, 'destination-out'], [q, 'destination-in']] as const) {
+          ctx.globalCompositeOperation = mode
+          ctx.translate((cx - rx - x) * k, (cy - ry - y) * k)
+          ctx.scale(rx * k, ry * k)
+          ctx.fillStyle = softEdge(ctx)
+          ctx.fillRect(mode === 'destination-in' ? -99 : 0, mode === 'destination-in' ? -99 : 0, mode === 'destination-in' ? 200 : 2, mode === 'destination-in' ? 200 : 2)
+        }
+        cuts[key + '-'] = rest; cuts[key + '+'] = piece
+      }
+      base = cuts[key + '-']
+      pieces.push(cuts[key + '+'])
     }
-    stage.width = size(img).w; stage.height = size(img).h
-    sg.drawImage(bodies[name], 0, 0)
+    // Room at the sides for a part that stretches past the body.
+    const W = size(art[name]).w, H = size(art[name]).h, pad = Math.round(W * 0.14)
+    stage.width = W + pad * 2; stage.height = H
+    sg.drawImage(base, pad, 0)
     sg.globalCompositeOperation = 'lighter'
-    sg.drawImage(head, left + hx * k, up + hy * k)
-    g.drawImage(stage, x, y, w, h)
+    parts.forEach(({ box, dx, dy, wide }, i) => {
+      const mid = pad + (box[0] - x) * k
+      sg.setTransform(wide, 0, 0, 1, mid - mid * wide + dx * k, dy * k)
+      sg.drawImage(pieces[i], pad, 0)
+    })
+    sg.setTransform(1, 0, 0, 1, 0, 0)
+    if (parts.length > 1) {
+      // Where the part came away there is only shadow.
+      if (!cuts[name + 'dark']) {
+        const [c, p] = copy(art[name])
+        p.globalCompositeOperation = 'source-atop'
+        p.fillStyle = 'rgba(7, 20, 16, 0.86)'
+        p.fillRect(0, 0, c.width, c.height)
+        cuts[name + 'dark'] = c
+      }
+      sg.globalCompositeOperation = 'destination-over'
+      sg.drawImage(cuts[name + 'dark'], pad, 0)
+    }
+    g.drawImage(stage, x - pad / k, y, (W + pad * 2) / k, h)
   }
   function softEdge(p: CanvasRenderingContext2D) {
     const soft = p.createRadialGradient(1, 1, 0.6, 1, 1, 1)
@@ -273,8 +304,15 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     g.translate(-50 + m.ex * 0.12, -97 + (n === 6 ? lunge : 0))
     // The head turns towards the cursor ahead of the shoulders.
     const hx = m.ex * 0.14, hy = m.ey * 0.16 - m.breath * 0.5
-    const q = POSES[n - 1].head
-    if (q) turned(name, q, hx, hy)
+    // What he holds moves on its own: the manual is lifted and slammed, the plan is yanked wide.
+    const { head: skull, prop } = POSES[n - 1]
+    const busy = prop && a >= 0 && a < 0.4
+    const lift = n !== 5 || !busy ? 0 : a < 0.09 ? Math.sin((a / 0.09) * 1.57) : a < 0.12 ? 1 - ((a - 0.09) / 0.03) * 1.3 : -0.3 * Math.exp(-(a - 0.12) * 14) * Math.cos((a - 0.12) * 50)
+    const wide = n !== 1 || !busy ? 1 : 1 + 0.09 * (a < 0.06 ? a / 0.06 : Math.exp(-(a - 0.06) * 9) * Math.cos((a - 0.06) * 26))
+    const parts: Cut[] = []
+    if (skull) parts.push({ box: skull, kind: 'head', dx: hx, dy: hy, wide: 1 })
+    if (busy) parts.push({ box: prop, kind: 'prop', dx: 0, dy: -lift * 9, wide })
+    if (parts.length) assemble(name, parts)
     else part(name)
     const [sx, sy] = POSES[n - 1].head ? [hx, hy] : [0, 0]
     // The living eye: a glint that follows, and a lid.
@@ -286,14 +324,6 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     const patch = patchOf(name, jaw, 'jaw')
     const heave = 0.1 + m.breath * 2.1 + (n === 4 || n === 6 ? pulse(a, 0, 0.8) * 1.3 : 0)
     g.drawImage(patch, jaw[0] - jaw[2] + sx + m.grind * 0.12, jaw[1] - jaw[3] + sy + heave, jaw[2] * 2, jaw[3] * 2)
-    // What he holds moves on its own: the manual is lifted and slammed, the plan is yanked wide.
-    const prop = POSES[n - 1].prop
-    if (prop && a >= 0 && a < 0.4) {
-      const [px, py, pw, ph] = prop
-      const lift = n === 5 ? (a < 0.09 ? Math.sin((a / 0.09) * 1.57) : a < 0.12 ? 1 - ((a - 0.09) / 0.03) * 1.4 : -0.4 * Math.exp(-(a - 0.12) * 14) * Math.cos((a - 0.12) * 50)) : 0
-      const wide = n === 1 ? 1 + 0.17 * (a < 0.06 ? a / 0.06 : Math.exp(-(a - 0.06) * 9) * Math.cos((a - 0.06) * 26)) : 1
-      g.drawImage(patchOf(name, prop, 'prop'), px - pw * wide, py - ph - lift * 9, pw * 2 * wide, ph * 2)
-    }
     glow(lens[0] + sx + m.ex * 0.11, lens[1] + sy + m.ey * 0.11, 8 + m.heat * 3 + m.flash * 8, 0.35 + 0.12 * Math.sin(m.t * 2) + m.heat * 0.3 + m.flash * 0.6)
     glow(bulb[0], bulb[1], 5 + m.flash * 7, 0.35 + 0.35 * Math.max(0, Math.sin(m.t * 3)) + m.flash)
     if (m.snort >= 0) for (let k = 0; k < 12; k++) {
@@ -353,6 +383,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
       }
     } else if (n === 5) {
       // Light breathes in the pages and scraps of it drift up.
+      g.translate(0, -lift * 9)
       const lit = 0.18 + 0.1 * Math.sin(m.t * 1.8) + m.heat * 0.15 + pulse(a, 0, 1) * 0.5
       g.fillStyle = `rgba(${MINT}, ${lit})`
       g.beginPath(); g.moveTo(39, 55); g.lineTo(63.6, 62.5); g.lineTo(93, 47); g.lineTo(86, 45.5); g.lineTo(66, 53); g.lineTo(60, 55); g.fill()

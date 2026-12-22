@@ -35,7 +35,7 @@ export function build(shape: Shape, w: number, h: number, state = 0): Formation 
   return f
 }
 
-export const labelY = (l: Label) => (l.up ? -1 : 1) * (l.ext + 25)
+export const labelY = (l: Label) => (l.up ? -1 : 1) * (l.ext + 34)
 
 /** Scale a drawing made in a 600 unit square to fit the box, centered. */
 function fit(f: Formation, w: number, h: number, zoom = 1) {
@@ -70,13 +70,13 @@ function hero(f: Formation, w: number, h: number) {
   const limbs = 18, each = Math.floor((N - 4) / limbs)
   let i = 4
   for (let b = 0; b < limbs; b++) {
-    // Leave the top and bottom open for the two labels.
+    // Leave the top and bottom open for the two labels, and the first branch short of the Contact link.
     const half = b % (limbs / 2)
     const deg = (b < limbs / 2 ? -75 : 105) + half * (150 / (limbs / 2 - 1)) + (rnd(b, 5) - 0.5) * 7
     const a = rad(deg)
     // Towards the headline the branches stay short; the other way they run off the page.
     const left = Math.max(0, -Math.cos(a))
-    const reach = (roomy ? 380 - 152 * left ** 0.7 : 286) + (rnd(b, 6) - 0.5) * (roomy ? 24 : 44)
+    const reach = (roomy ? (b ? 380 : 246) - 152 * left ** 0.7 : 286) + (rnd(b, 6) - 0.5) * (roomy ? 24 : 44)
     const stem = 8
     let host = 0
     const trunk: number[] = []
@@ -133,6 +133,7 @@ function service(f: Formation, w: number, h: number, state: number) {
     const deg = wide ? CROWD[j] * 15 : 22.5 + 45 * j
     at(DEV + j, on ? (wide ? 226 + (j % 3) * 13 : 240) : 0, deg, { r: on ? (wide ? 8.5 : 11) : 0, p: 0, tone: trained ? 3 : 1 })
   }
+  if (state === 3 && !small) f.cells[TEAM].r = 0
   const count: number[] = []
   const reachUp: number[] = []
   const reachDown: number[] = []
@@ -144,7 +145,9 @@ function service(f: Formation, w: number, h: number, state: number) {
     if (host >= DEV + 8 && !wide) host -= 8
     // Training moves cells from the outer ring into the team.
     if (trained && host >= DEV && Math.floor(k / 16) % 2) host = TEAM + (k % 3)
-    const on = host < PROTO || (host < DEV ? state >= 2 : state >= 4)
+    // Build's title stands where the upper left team would be.
+    const aside = state === 3 && !small && host === TEAM
+    const on = !aside && (host < PROTO || (host < DEV ? state >= 2 : state >= 4))
     if (!on ) { Object.assign(c, { x: 300, y: 300, r: 0, p: 0 }); continue }
     const n = (count[host] = (count[host] ?? 0) + 1)
     if (n > (trained && host < PROTO ? (small ? 12 : 26) : wide ? 8 : 11)) { Object.assign(c, { x: f.cells[host].x, y: f.cells[host].y, r: 0, p: 0 }); continue }
@@ -187,7 +190,7 @@ function service(f: Formation, w: number, h: number, state: number) {
     if (under || (c.p >= FILL && !q.r)) c.r = 0
   }
   // The view pulls back as the platform grows.
-  fit(f, w, h, early ? (small ? 1.04 : 1.13) : 1)
+  fit(f, w, h, early ? (small ? 1.03 : 1.09) : 1)
 }
 
 export const LANES = 16

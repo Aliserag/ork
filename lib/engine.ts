@@ -789,10 +789,12 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     } else if (pose === 5) {
       if (at(0.12)) {
         // The manual slams, and pages fly.
-        const [px, py] = spot(66, 52)
         squash = 1; mood.flash = 1; burst = Math.max(burst, 0.5)
         impact(13, 0.06)
-        cracks.push({ x: px, y: py, t: 0, front: true, lines: [], shards: Array.from({ length: 16 }, (_, k) => ({ x: px + (Math.random() - 0.5) * r[0] * 0.7, y: py, vx: (Math.random() - 0.5) * 700, vy: -380 - Math.random() * 520, s: 13 + Math.random() * 12, a: k })) })
+      }
+      for (const t of [0.125, 0.15, 0.18, 0.21, 0.25]) if (at(t)) {
+        const [px, py] = spot(66, 53)
+        cracks.push({ x: px, y: py, t: 0, front: true, lines: [], shards: Array.from({ length: 5 }, (_, k) => ({ x: px + ((k + Math.random()) / 5 - 0.5) * r[0] * 1.1, y: py + Math.random() * 14, vx: (k - 2) * 150 + (Math.random() - 0.5) * 260, vy: -420 - Math.random() * 480, s: 12 + Math.random() * 12, a: Math.random() * 6 })) })
       }
       // Light passes from the manual to the team, one at a time.
       for (let i = 1; i < N; i++) if (r[i] > 0.5) { const d = Math.hypot(x[i] - x[0], y[i] - y[0]) / (bh * 0.5); if (d > was * 1.3 && d <= now * 1.3) glow[i] = 1 }
@@ -1063,7 +1065,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         g.textAlign = 'center'
         for (const l of labels) {
           const half = g.measureText(diagram.labels[l.key]).width / 2 + 8
-          const lx = clamp(x[l.i], half, W - half), ly = y[l.i] + labelY(l) 
+          const lx = clamp(x[l.i], half, W - half), ly = y[l.i] + labelY(l) * (l.i ? 1 + burst * 0.7 : 1) 
           if (W < 1024 && (shape === 'service' || shape === 'hero') && ly > ay + bh - 46) continue // would sit in the fade
           g.strokeStyle = ink.ground
           g.lineWidth = 9
@@ -1091,7 +1093,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
             else g.moveTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)
           }
           g.fill()
-          g.stroke()
+          if (!front) g.stroke()
         }
       }
       if (behind) splinters(false)
@@ -1100,14 +1102,15 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       splinters(true)
       g.restore()
     }
-    if (W < 1024 && (shape === 'service' || shape === 'hero')) {
+    const words = shape === 'mark' ? document.querySelector('.email')?.getBoundingClientRect().top : undefined
+    if (words !== undefined || (W < 1024 && (shape === 'service' || shape === 'hero'))) {
       // Fade out just above the words instead of stopping at a line.
-      const end = ay + bh + 6 - top, fade = g.createLinearGradient(0, end - 46, 0, end)
+      const end = words !== undefined ? words + scrollY - top : ay + bh + 6 - top, fade = g.createLinearGradient(0, end - 46, 0, end)
       fade.addColorStop(0, 'rgba(0, 0, 0, 0)')
       fade.addColorStop(1, '#000')
       g.globalCompositeOperation = 'destination-out'
       g.fillStyle = fade
-      g.fillRect(0, end - 46, W, 48)
+      g.fillRect(0, end - 46, W, words === undefined ? 48 : H)
       g.globalCompositeOperation = 'source-over'
     }
     g.restore()
