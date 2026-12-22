@@ -107,7 +107,10 @@ function hero(f: Formation, w: number, h: number) {
   fit(f, w, h)
 }
 
-/** Services: states 0 to 6. Each new node grows its own fan of cells. */
+// Sixteen places on the outer ring, 15 degrees apart, that leave room for the team and the labels.
+const CROWD = [1, 2, 4, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 22, 20, 23]
+
+/** Services: states 0 to 6. The ork stands in the middle; each new node grows its own fan of cells. */
 function service(f: Formation, w: number, h: number, state: number) {
   const wide = state >= 6
   const early = state < 4
@@ -117,19 +120,19 @@ function service(f: Formation, w: number, h: number, state: number) {
     Object.assign(f.cells[i], extra)
     angle[i] = rad(deg)
   }
-  Object.assign(f.cells[0], { x: 300, y: 300, r: 72, tone: 2 })
-  f.ring = state >= 1 ? 108 : 0
+  Object.assign(f.cells[0], { x: 300, y: 300, r: 150, tone: 2 })
+  f.ring = state >= 1 ? 192 : 0
   const trained = state === 5
-  ;[225, 315, 90].forEach((deg, j) => at(TEAM + j, trained ? 138 : 134, deg, { r: trained ? 22 : state > 5 ? 11 : 10, p: 0, tone: trained ? 2 : state > 5 ? 1 : 0 }))
+  ;[225, 315, 90].forEach((deg, j) => at(TEAM + j, trained ? 212 : 204, deg, { r: trained ? 22 : state > 5 ? 11 : 10, p: 0, tone: trained ? 2 : state > 5 ? 1 : 0 }))
   ;[0, 45].forEach((deg, j) => {
     const on = state >= 2
     const trial = state === 2
-    at(PROTO + j, on ? (early ? 178 : 150) : 0, deg, { r: on ? (trial ? 20 : state === 3 ? 22 : 11) : 0, p: 0, tone: trained ? 3 : 1, hollow: trial, dashed: trial })
+    at(PROTO + j, on ? 208 : 0, deg, { r: on ? (trial ? 20 : state === 3 ? 22 : 11) : 0, p: 0, tone: trained ? 3 : 1, hollow: trial, dashed: trial })
   })
   for (let j = 0; j < 16; j++) {
     const on = state >= 4 && (j < 8 || wide)
-    const deg = j < 8 ? 22.5 + 45 * j : 45 * (j - 8)
-    at(DEV + j, on ? (wide ? 255 : trained ? 252 : 226) : 0, deg, { r: on ? (wide ? 8.5 : 11) : 0, p: 0, tone: trained ? 3 : 1 })
+    const deg = wide ? CROWD[j] * 15 : 22.5 + 45 * j
+    at(DEV + j, on ? (wide ? 226 + (j % 3) * 13 : 240) : 0, deg, { r: on ? (wide ? 8.5 : 11) : 0, p: 0, tone: trained ? 3 : 1 })
   }
   const count: number[] = []
   const reachUp: number[] = []
@@ -166,7 +169,7 @@ function service(f: Formation, w: number, h: number, state: number) {
     reachDown[host] = Math.max(reachDown[host] ?? base.r, c.y - base.y + c.r)
   }
   const label = (i: number, key: LabelKey, up: boolean, intro = false) =>
-    f.labels.push({ i, key, up, intro, ext: i ? (up ? reachUp : reachDown)[i] : state ? 108 : 88 })
+    f.labels.push({ i, key, up, intro, ext: i ? (up ? reachUp : reachDown)[i] : 192 })
   label(0, 'platform', true, state === 1)
   if (state !== 4 && state !== 6) label(TEAM + 2, 'team', false, state === 1 || trained)
   if (state === 2) label(PROTO + 1, 'prototype', false, true)
@@ -177,10 +180,10 @@ function service(f: Formation, w: number, h: number, state: number) {
   for (const l of f.labels) for (let i = FILL; i < N; i++) {
     const c = f.cells[i]
     const b = f.cells[l.i]
-    if (l.i && c.tone === 3 && Math.abs(c.x - b.x) < 52 && Math.abs(c.y - b.y - labelY(l)) < 14) c.r = 0
+    if (Math.abs(c.x - b.x) < 56 && Math.abs(c.y - b.y - labelY(l)) < 14) c.r = 0
   }
   // The view pulls back as the platform grows.
-  fit(f, w, h, state < 2 ? 1.42 : state < 4 ? 1.26 : 1)
+  fit(f, w, h, early ? 1.13 : 1)
 }
 
 export const LANES = 16

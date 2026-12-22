@@ -1,34 +1,35 @@
-import { diagram, services } from '@/content/site'
+import { SERVICE_GROUNDS, diagram, services } from '@/content/site'
 import { Network } from './Network'
 import { Progress } from './Progress'
+import { Teeth } from './Teeth'
 
-const total = services.items.length
 
 export function Services() {
   return (
-    <section data-ground="field" aria-labelledby="services-title" className="pt-24 lg:pt-32">
-      <div className="wrap">
-        <h2 id="services-title" className="section-title over max-w-[20ch]">{services.headline}</h2>
-        <div className="lg:grid lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
-            {services.items.map((s, i) => (
-              <article key={s.id} id={s.id} className={`flex flex-col justify-center py-10 lg:py-0 ${i ? 'lg:min-h-[70vh]' : 'lg:min-h-[66vh]'} ${i === total - 1 ? 'lg:mb-[12vh]' : ''}`}>
-                <Network shape="service" state={i + 1} className="mx-auto mb-10 aspect-square w-full max-w-[340px] md:max-w-[560px] lg:hidden" label={diagram.descriptions[i + 1]} />
-                <div className="over">
-                  <h3 className="name">{s.name}</h3>
-                  <p className="mt-5 lead">{s.description}</p>
-                  <p className="mt-5 text-[var(--quiet)]"><strong className="font-semibold">{services.aimLabel}</strong> {s.aim}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="hidden lg:col-span-7 lg:block">
-            <div className="sticky top-0 z-2 flex h-screen items-center">
-              <div id="service-diagram" className="-ml-6 flex min-w-0 flex-1 max-[1339px]:mr-14">
-                <Network shape="service" state={6} className="aspect-square max-h-[90vh] flex-1" label={diagram.descriptions[6]} live />
+    <section aria-labelledby="services-title">
+      <div data-ground="field" className="pt-24 pb-6 lg:pt-32">
+        <div className="wrap over"><h2 id="services-title" className="section-title max-w-[20ch]">{services.headline}</h2></div>
+      </div>
+      <div className="relative">
+        {services.items.map((s, i) => (
+          <article key={s.id} id={s.id} data-ground={SERVICE_GROUNDS[i]} className="flex flex-col justify-center pt-10 pb-20 lg:min-h-[108vh] lg:py-0">
+            {i > 0 && <Teeth n={i + 7} />}
+            <div className="wrap items-center lg:grid lg:grid-cols-12 lg:gap-8">
+              <Network shape="service" state={i + 1} className={`service-still mx-auto mb-8 aspect-square w-[108%] -ml-[4%] max-w-[640px] md:ml-auto lg:col-span-7 lg:row-start-1 lg:hidden ${i % 2 ? 'lg:col-start-1' : 'lg:col-start-6'}`} label={diagram.descriptions[i + 1]} />
+              <div className={`over lg:col-span-5 lg:row-start-1 ${i % 2 ? 'lg:col-start-8 min-[1024px]:max-[1500px]:pr-12' : 'lg:col-start-1'}`}>
+                <h3 className="name">{s.name}</h3>
+                <p className="mt-5 lead">{s.description}</p>
+                <p className="mt-5 text-[var(--quiet)]"><strong className="font-semibold">{services.aimLabel}</strong> {s.aim}</p>
               </div>
-              <Progress />
             </div>
+          </article>
+        ))}
+        <div className="service-stage pointer-events-none absolute inset-0 z-2 hidden lg:block">
+          <div className="sticky top-0 flex h-screen items-center">
+            <div id="service-diagram" className="flex w-full">
+              <Network shape="service" state={6} label={diagram.descriptions[6]} live />
+            </div>
+            <Progress />
           </div>
         </div>
       </div>

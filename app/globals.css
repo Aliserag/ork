@@ -20,32 +20,44 @@
   a:not(.plain):is(:hover, :focus-visible) { color: var(--link-on); text-decoration-thickness: 2px; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   ::selection { background: var(--color-ork-green); color: var(--color-fieldstone); }
+  .net { position: relative; }
   @media (min-width: 1024px) { body { font-size: 1.125rem; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } a:not(.plain) { transition: none; } }
 }
 
 /* Each ground sets its own ink, so the network and the text invert together. */
 [data-ground] { position: relative; background: var(--ground); color: var(--ink); }
-:root, [data-ground='field'] { --soft: var(--color-lichen-ink); --dim: var(--color-lichen); --ground: var(--color-fieldstone); --ink: var(--color-moss); --quiet: var(--color-lichen-ink); --thread: var(--color-ork-green); --link: var(--color-ork-green); --link-on: var(--color-cobalt); --focus: var(--color-cobalt); }
-[data-ground='moss'] { --soft: #8fa698; --dim: #3d5a50; --ground: var(--color-moss); --ink: var(--color-fieldstone); --quiet: var(--color-lichen); --thread: var(--color-lichen); --link: var(--color-fieldstone); --link-on: var(--color-lichen); --focus: var(--color-fieldstone); }
-[data-ground='green'] { --soft: var(--color-lichen); --dim: #5b8c74; --ground: var(--color-ork-green); --ink: var(--color-fieldstone); --quiet: var(--color-fieldstone); --thread: var(--color-fieldstone); --link: var(--color-fieldstone); --link-on: var(--color-fieldstone); --focus: var(--color-fieldstone); }
-[data-ground='lichen'] { --soft: var(--color-lichen-ink); --dim: #a9b8ae; --ground: var(--color-lichen); --ink: var(--color-moss); --quiet: var(--color-moss); --thread: var(--color-ork-green); --link: var(--color-moss); --link-on: var(--color-cobalt); --focus: var(--color-cobalt); }
+:root, [data-ground='field'], [data-ink='field'] { --soft: var(--color-lichen-ink); --dim: var(--color-lichen); --ground: var(--color-fieldstone); --ink: var(--color-moss); --quiet: var(--color-lichen-ink); --thread: var(--color-ork-green); --link: var(--color-ork-green); --link-on: var(--color-cobalt); --focus: var(--color-cobalt); }
+[data-ground='moss'], [data-ink='moss'] { --soft: #8fa698; --dim: #3d5a50; --ground: var(--color-moss); --ink: var(--color-fieldstone); --quiet: var(--color-lichen); --thread: var(--color-lichen); --link: var(--color-fieldstone); --link-on: var(--color-lichen); --focus: var(--color-fieldstone); }
+[data-ground='green'], [data-ink='green'] { --soft: var(--color-lichen); --dim: #5b8c74; --ground: var(--color-ork-green); --ink: var(--color-fieldstone); --quiet: var(--color-fieldstone); --thread: var(--color-fieldstone); --link: var(--color-fieldstone); --link-on: var(--color-fieldstone); --focus: var(--color-fieldstone); }
+[data-ground='lichen'], [data-ink='lichen'] { --soft: var(--color-lichen-ink); --dim: #a9b8ae; --ground: var(--color-lichen); --ink: var(--color-moss); --quiet: var(--color-moss); --thread: var(--color-ork-green); --link: var(--color-moss); --link-on: var(--color-cobalt); --focus: var(--color-cobalt); }
 
 /* Grounds, then the network, then content. */
 .net-canvas { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
 .over { position: relative; z-index: 2; }
 .net { touch-action: pan-y; }
 .net svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.net-live .net svg { transition: opacity 250ms; }
-.net-live .net.on svg { opacity: 0; transition: none; }
+.net-live .net > :is(svg, img) { transition: opacity 250ms; }
+.net-live .net.on > :is(svg, img) { opacity: 0; transition: none; }
 /* These two make an entrance, so they stay hidden until they have been seen. */
-.net-live .net[data-net='mark']:not(.seen) svg, .net-live #service-diagram .net:not(.seen[data-state='6']) svg { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .net-live .net svg { transition: none; } }
+.net-live .net[data-net='mark']:not(.seen) svg, .net-live #service-diagram .net:not(.seen[data-state='6']) > * { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .net-live .net > * { transition: none; } }
 .net text { font: 400 13px var(--font-body); fill: var(--ink); stroke: var(--ground); stroke-width: 8px; paint-order: stroke; }
 .net-grab, .net-grab * { cursor: grab; }
 .net-held, .net-held * { cursor: grabbing; user-select: none; }
 
 .net > svg { pointer-events: none; }
+
+/* The stage for the services: odd ones stand right, even ones left. */
+#service-diagram .net { width: min(55vw, 94svh, 940px); aspect-ratio: 1; margin-inline: auto max(0.5rem, calc((100vw - var(--wide)) / 2 - 5rem)); }
+#service-diagram .net:is([data-state='2'], [data-state='4'], [data-state='6']) { margin-inline: max(-3rem, calc((100vw - var(--wide)) / 2 - 9rem)) auto; }
+/* Without JavaScript, every service shows its own drawing. */
+@media (scripting: none) { .service-stage { display: none !important; } .service-still { display: block !important; } }
+
+/* Torn edges snap shut as they arrive. */
+[data-teeth] { transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) { [data-teeth].snap { animation: gnash 420ms cubic-bezier(0.2, 0.8, 0.3, 1); } }
+@keyframes gnash { 0% { transform: scaleY(0.1); } 45% { transform: scaleY(1.7); } 65% { transform: scaleY(0.75); } 82% { transform: scaleY(1.12); } 100% { transform: none; } }
 
 /* With JavaScript, the hero waits for the ork to land. If the script is slow, the drawing shows anyway. */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {

@@ -8,7 +8,7 @@ export function Living() {
     let stop: (() => void) | undefined
     let gone = false
     const load = async () => {
-      const [{ startNetwork, loadArt }, { startSwell }] = await Promise.all([import('@/lib/engine'), import('@/lib/swell')])
+      const [{ startNetwork }, { loadArt }, { startSwell }] = await Promise.all([import('@/lib/engine'), import('@/lib/puppet'), import('@/lib/swell')])
       const art = await loadArt()
       await document.fonts.ready
       if (gone || !canvas.current) return
@@ -17,7 +17,10 @@ export function Living() {
     }
     const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200))
     idle(() => void load(), { timeout: 1200 })
-    return () => { gone = true; stop?.() }
+    // Torn edges snap shut the first time they come into view.
+    const snap = new IntersectionObserver((seen) => seen.forEach((s) => { if (s.isIntersecting) { s.target.classList.add('snap'); snap.unobserve(s.target) } }), { rootMargin: '0px 0px -18% 0px' })
+    document.querySelectorAll('[data-teeth]').forEach((t) => snap.observe(t))
+    return () => { gone = true; snap.disconnect(); stop?.() }
   }, [])
   return <canvas ref={canvas} className="net-canvas" aria-hidden="true" />
 }

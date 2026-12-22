@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import { diagram, services } from '@/content/site'
+import { SERVICE_GROUNDS, diagram, services } from '@/content/site'
 
 const total = services.items.length
 
@@ -27,15 +27,15 @@ export function Progress() {
 
   const current = Math.max(1, state)
   return (
-    <nav aria-label={services.headline} className="absolute right-0 min-[1340px]:-right-14">
+    <nav aria-label={services.headline} data-ink={SERVICE_GROUNDS[current - 1]} className="pointer-events-auto absolute right-3 xl:right-6">
       <ol className="flex w-14 flex-col gap-1">
         {services.items.map((s, i) => {
           const on = i + 1 === current
           return (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="plain group flex h-11 items-center justify-end text-[0.8125rem] text-[var(--quiet)] hover:text-cobalt" aria-label={services.progressLabel(i + 1, total, s.name)} aria-current={on ? 'step' : undefined}>
-                {on ? <span className="font-semibold text-cobalt">{services.progress(i + 1, total)}</span>
-                  : <span className="block size-2.5 rounded-full border-[1.5px] border-current group-hover:bg-cobalt" />}
+              <a href={`#${s.id}`} className="plain group flex h-11 items-center justify-end text-[0.8125rem] text-[var(--quiet)] hover:text-[var(--link-on)]" aria-label={services.progressLabel(i + 1, total, s.name)} aria-current={on ? 'step' : undefined}>
+                {on ? <span className="font-semibold text-[var(--link-on)]">{services.progress(i + 1, total)}</span>
+                  : <span className="block size-2.5 rounded-full border-[1.5px] border-current group-hover:bg-current" />}
               </a>
             </li>
           )

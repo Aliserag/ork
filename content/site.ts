@@ -9,18 +9,20 @@ export const company = {
 export const meta = {
   title: 'Ork AI Labs | AI and blockchain platforms and developer relations, Cedar Park, Texas',
   description:
-    'Ork AI Labs LLC designs and builds AI and blockchain software platforms and runs the developer relations that get them adopted. Cedar Park, Texas.',
+    'Ork AI Labs LLC designs and builds AI and blockchain software platforms and runs the developer relations for them. Cedar Park, Texas.',
 }
 
 export const header = { skip: 'Skip to content', contact: 'Contact' }
 
 export const hero = {
-  headline: 'AI and blockchain platforms, and the developer communities around them.',
+  headline: 'AI and blockchain platforms, built to be built on.',
   paragraph:
-    'Ork AI Labs designs and builds AI and blockchain software platforms, then runs the developer relations that get them adopted: education, docs, onboarding, support and partnerships. One company does both halves, so the documentation is written alongside the product.',
+    'Ork AI Labs designs and builds the software. It also runs the developer relations: education, docs, onboarding, support and partnerships. One company does both, so the docs are written alongside the product.',
   status: 'Ork AI Labs LLC, Cedar Park, Texas. Founded in 2026.',
 }
 
+/** Every service stands on its own ground, and the ork changes sides between them. */
+export const SERVICE_GROUNDS = ['field', 'lichen', 'moss', 'field', 'green', 'lichen'] as const
 export const services = {
   headline: 'What Ork AI Labs does, in the order a platform needs it.',
   aimLabel: 'Aim:',
@@ -58,13 +60,13 @@ export const services = {
       id: 'upskilling',
       name: 'Upskilling',
       description: 'Upskill teams and developers on AI workflows, tools and best practices.',
-      aim: 'The team runs and changes the AI tools itself after the work ends.',
+      aim: 'After training, the team runs and changes the AI tools itself.',
     },
     {
       id: 'growth',
       name: 'Growth and go-to-market',
       description: 'Define and run growth and go-to-market strategy and tactics for the platform.',
-      aim: 'Growth is measured in developer adoption: integrations shipped and active builders each month.',
+      aim: 'Growth is measured in integrations shipped and active builders each month.',
     },
   ],
 }
@@ -99,7 +101,7 @@ export const work: {
 } = {
   headline: 'Ali’s work before Ork AI Labs',
   intro:
-    'Ork AI Labs was formed in 2026. The work below is Ali’s, done for other organizations before the company existed.',
+    'Ork AI Labs was formed in 2026. The work below is Ali’s, done before the company existed.',
   items: [
     {
       name: 'Flow',
@@ -130,7 +132,7 @@ export const work: {
     },
     {
       name: 'Hackathons',
-      text: 'Judge or mentor at developer hackathons, including ETHDenver 2025, Protocol Labs’ PL Genesis in 2025 and 2026, and ETHGlobal’s Agentic Ethereum 2025.',
+      text: 'Judge or mentor at developer hackathons, including ETHDenver 2025, Protocol Labs’ PL Genesis in 2025, and ETHGlobal’s Agentic Ethereum 2025.',
       pattern: 'tables',
       sources: [],
     },
@@ -140,8 +142,8 @@ export const work: {
 export const about = {
   headline: 'Ali Serag El-Din',
   paragraphs: [
-    'Ali Serag El-Din is a software engineer and product builder. At Flow Foundation he was Developer Relations Lead for the Flow blockchain, responsible for documentation, developer tools, education and hackathons. He also founded CovidImpact and was technical architect of WeShield, two AI products for social good.',
-    'Ork AI Labs LLC, the Texas company he owns and manages, builds AI and blockchain developer platforms and the developer communities around them.',
+    'Ali Serag El-Din is a software engineer and product builder. At Flow Foundation he was Developer Relations Lead for the Flow blockchain, responsible for documentation, developer tools, education and hackathons. He also founded CovidImpact and was technical architect of WeShield, two AI products.',
+    'He owns and manages Ork AI Labs LLC, a Texas company that builds AI and blockchain software platforms and the developer communities around them.',
   ],
 }
 

@@ -23,21 +23,21 @@ export default function Page() {
 
       <main id="content" tabIndex={-1} className="outline-none">
       <div data-ground="field">
-          <section aria-labelledby="hero-title" className="wrap grid lg:min-h-[calc(100svh-5rem)] items-center gap-y-4 pt-2 pb-14 lg:grid-cols-12 lg:py-0">
-            <div className="over lg:col-span-7">
-              <h1 id="hero-title" className="hero-title" data-swell>{hero.headline}</h1>
-              <p className="mt-6 max-w-[54ch]">{hero.paragraph}</p>
+          <section aria-labelledby="hero-title" className="wrap grid lg:min-h-[calc(100svh-5rem)] items-center gap-y-4 pt-2 pb-14 lg:grid-rows-2 lg:grid-cols-12 lg:py-0">
+            <h1 id="hero-title" className="hero-title over lg:col-span-7 lg:self-end" data-swell>{hero.headline}</h1>
+            <div className="over max-lg:order-3 lg:col-span-7 lg:row-start-2 lg:self-start">
+              <p className="mt-2 max-w-[54ch]">{hero.paragraph}</p>
               <p className="mt-4 text-[var(--quiet)]">{hero.status}</p>
             </div>
-            <div className="lg:col-span-5">
-              <Network shape="hero" label={diagram.descriptions[0]} className="aspect-square w-[108%] lg:w-[min(58vw,96svh,1000px)]" />
+            <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+              <Network shape="hero" label={diagram.descriptions[0]} className="aspect-square w-[108%] -ml-[4%] lg:ml-0 lg:w-[min(58vw,96svh,1000px)]" />
             </div>
           </section>
       </div>
 
       <Services />
 
-      <section aria-labelledby="work-title" className="mt-24 lg:mt-10">
+      <section aria-labelledby="work-title" >
         <div data-ground="moss" className="pt-24 pb-4 lg:pt-36 lg:pb-0">
           <Teeth n={1} />
           <div className="wrap over">

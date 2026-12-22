@@ -1,6 +1,7 @@
 import { diagram } from '@/content/site'
 import { LANES, N, NUT, RINGS, RING_R, SHIELD_BODY, SHIELD_EDGE, bend, build, hex, inShield, labelY, shieldBox, type Formation, type Shape } from './network'
-import { ART, EYES, HEAD_C, HEAD_R, IRIS, src } from './ork'
+import { HEAD_C, HEAD_R, POSE } from './ork'
+import { puppet, type Art, type Mood } from './puppet'
 import { TEETH, TEETH_H, teethShift } from './teeth'
 
 type Ground = 'field' | 'moss' | 'green' | 'lichen'
@@ -20,25 +21,13 @@ const FALL = 0.2 // seconds the ork takes to land
 const NOTCH = 0.209 // one ratchet step of a ring, 12 degrees
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
-type Art = Record<string, HTMLImageElement>
-/** The parts of the ork needed at the top of the page. The roaring parts load on their own time. */
-export async function loadArt(): Promise<Art> {
-  const art: Art = {}
-  const get = (name: string) => { const i = new Image(); i.src = src(name); art[name] = i; return i.decode().catch(() => {}) }
-  await Promise.all(['skull', 'jaw', 'iris'].map(get))
-  void get('roar-head')
-  void get('roar-jaw')
-  return art
-}
-
 export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   const g = canvas.getContext('2d')
   if (!g) return () => {}
   const root = document.documentElement
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   const font = getComputedStyle(document.body).fontFamily
-  const openings = EYES.map((e) => new Path2D('M' + e.opening.map((q) => q.join(' ')).join('L') + 'Z'))
-  const cavity = (drop: number) => new Path2D(`M88 215 L312 215 L306 ${285 + drop} L262 ${318 + drop} L138 ${318 + drop} L94 ${285 + drop} Z`)
+  const ork = puppet(g, art)
   const anchors = [...document.querySelectorAll<HTMLElement>('[data-net]')]
   const bands = [...document.querySelectorAll<HTMLElement>('[data-ground]')].map((el) => {
     const teeth = el.querySelector<HTMLElement>(':scope > [data-teeth]')
@@ -85,6 +74,10 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   let flung = -1, flungFor = 0, homing = false, squash = 0
   let lunge = -1, burst = 0, zoom = 1, angry: number[] = [], demoAt = 0
   let velocity = 0
+  // What he is doing: breath, blink and lights run for as long as he is on screen.
+  const mood: Mood = { t: 0, breath: 0.35, drop: 0, ex: 0, ey: 0, anger: 0, heat: 0, flash: 0, sway: 0, blink: 0, act: -1 }
+  let blinkAt = 2.5, swayV = 0, lastX = 0
+  let pose = 0, nextPose = 0, pop = -1 // which ork is on stage, and how far the swap has got
   const cutUntil = f32()
   const shown = new Float32Array(8)
   const spin = new Float32Array(8), spinV = new Float32Array(8)
@@ -125,8 +118,10 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (!best || !box) return
     const px = box.left + scrollX
     const py = box.top + scrollY
+    const next = `${anchors.indexOf(best)}:${best.dataset.state}:${Math.round(box.width)}:${Math.round(box.height)}`
     if (best === anchor && (px !== ax || py !== ay)) {
-      const dx = px - ax, dy = py - ay
+      // A new service moves the diagram to the other side; he has to cross the page to get there.
+      const dx = next === key ? px - ax : 0, dy = py - ay
       for (let i = 0; i < N; i++) { x[i] += dx; y[i] += dy; tx[i] += dx; ty[i] += dy }
     }
     const moved = best !== anchor
@@ -138,7 +133,6 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       best.classList.add('on')
     }
     anchor = best; ax = px; ay = py; bw = box.width; bh = box.height
-    const next = `${anchors.indexOf(best)}:${best.dataset.state}:${Math.round(bw)}:${Math.round(bh)}`
     if (next === key) return
     const first = !form
     key = next
@@ -170,6 +164,10 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         if (shape === 'rings') wait[i] += Math.max(0, c.g ?? 0) * 0.05
       }
     })
+    mood.act = -1
+    nextPose = shape === 'service' ? Math.max(1, Number(best.dataset.state)) : 0
+    if (jump || !form.core || shape === 'mark') { pose = nextPose; pop = -1 }
+    else if (nextPose !== pose) pop = 0
     if (jump) { mix = 1; landed = true; ring = form.ring; hang = 0 }
     else { mix = moved && speed > 2500 ? 0.4 : 0; landed = false }
     if (shape === 'mark' && moved && !jump) {
@@ -261,10 +259,12 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (shape === 'streams') for (let l = 0; l < LANES; l++) pulses.push({ lane: l, t: -Math.abs(l - LANES / 2) * 0.02 })
     if (shape === 'shield') raid(px, py, 13)
     if (shape === 'pairs') {
-      form.cells.forEach((c, i) => { const d = Math.hypot(x[i] - px, y[i] - py); if (d < 150 && !c.matched) queue.push({ i, at: clock + d / 420 }) })
+      form.cells.forEach((c, i) => { const d = Math.hypot(x[i] - px, y[i] - py); if (d < 420 && !c.matched) queue.push({ i, at: clock + d / 620 }) })
+      impact(9, 0.05)
     }
     if (shape === 'rings') for (let k = 0; k < RING_R.length; k++) spinV[k] += (k % 2 ? -1 : 1) * 3.2
-    if (form.core && shape !== 'mark') chomp()
+    if (shape === 'service') act()
+    else if (form.core && shape !== 'mark') chomp()
     shake = Math.max(shake, 7)
     wave(px, py, 1.5)
     if (shape === 'mark') {
@@ -356,7 +356,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     }
     if (thrown) wave(x[held], y[held], clamp(v / 1400, 0.2, 1.6))
     // A plain click on the ork gets the whole bite; a throw goes straight to the slam.
-    if (roar) { roar = false; bite = moved < 6 ? 0 : 0.12 }
+    if (roar) { roar = false; if (shape === 'service') { act(); mood.flash = 1; squash = 1 } else bite = moved < 6 ? 0 : 0.12 }
     held = -1
     root.classList.remove('net-held')
   }
@@ -483,8 +483,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       landed = true
       demoAt = clock + 0.6
       shake = Math.max(shake, shape === 'mark' ? 9 : 4)
-      if (form!.core && opening < 0) wave(tx[0], ty[0], 0.8)
-      if (form!.core && opening < 0) bite = 0.06
+      if (shape === 'service') act()
+      if (form!.core && opening < 0 && shape !== 'service') { wave(tx[0], ty[0], 0.8); bite = 0.06 }
       if (shape === 'streams') for (let l = 0; l < LANES; l++) pulses.push({ lane: l, t: -l * 0.03 })
       if (shape === 'shield') raid(ax, ay + bh / 2, 6)
     }
@@ -498,7 +498,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         vy[0] = 0
         jaw = 1
       } else if (was < FALL) {
-        y[0] = ty[0]; vy[0] = 420; squash = 1
+        y[0] = ty[0]; vy[0] = 420; squash = mood.flash = 1
         bite = 0.2
         impact(14, 0.06)
         crack(tx[0], ty[0] + cells[0].r, 2.6)
@@ -519,7 +519,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         if (strike > 1 && lunge > 0.15) { shake = Math.max(shake, 6); burst = Math.max(burst, 0.12) }
       } else if (lunge < strike + 0.07) { zoom = 0.94 + 0.2 * ((lunge - strike) / 0.07); jaw = Math.max(0, jaw - dt / 0.05) }
       else if (was < strike + 0.07) {
-        zoom = 1.14; jaw = 0; anger = 1; sated = 0.9; burst = 1
+        zoom = 1.14; jaw = 0; anger = mood.flash = 1; sated = 0.9; burst = 1
         impact(17, 0.08)
         const s = cells[0].r / HEAD_R
         cracks.push({ x: 0, y: 0, t: 0, lines: [], shards: [74, 126, 274, 326].map((u) => ({ x: x[0] + (u - 200) * s, y: y[0] + (400 - HEAD_C) * s, vx: (u - 200) * 5, vy: -520 - u, s: 15, a: u })) })
@@ -528,6 +528,20 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         zoom += (1 - zoom) * Math.min(1, dt * 9)
         if (lunge > strike + 0.9) { lunge = -1; zoom = 1 }
       }
+    }
+    if (pop >= 0) {
+      // He folds into the swarm, crosses, and slams back out.
+      const was = pop
+      pop += dt
+      if (was < 0.15 && pop >= 0.15) { pose = nextPose; x[0] += (tx[0] - x[0]) * 0.7; y[0] += (ty[0] - y[0]) * 0.7 }
+      if (was < 0.34 && pop >= 0.34) { squash = 1; mood.flash = 1; burst = Math.max(burst, 0.5); wave(tx[0], ty[0], 1.6); impact(10, 0.05) }
+      if (pop > 0.5) pop = -1
+    }
+    if (mood.act >= 0) {
+      const was = mood.act
+      mood.act += dt / (pose === 3 ? 1.3 : 1.7)
+      perform(was, mood.act)
+      if (mood.act > 1) mood.act = -1
     }
     burst = burst < 0.004 ? 0 : burst * Math.exp(-dt * 4.5)
     squash = squash < 0.01 ? 0 : squash * Math.exp(-dt * 12)
@@ -552,8 +566,11 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         jaw = 0
         anger = 1
         sated = 0.85
-        impact(shape === 'mark' ? 13 : 8, 0.06)
-        wave(x[0], y[0], shape === 'mark' ? 2.6 : 1.2)
+        mood.flash = 1
+        burst = Math.max(burst, shape === 'mark' ? 0 : 0.75)
+        squash = 0.8
+        impact(shape === 'mark' ? 13 : 12, 0.07)
+        wave(x[0], y[0], shape === 'mark' ? 2.6 : 2)
       } else if (bite > 0.52) bite = -1
     } else {
       const near = form!.core && inside && shape !== 'mark' ? clamp(1.35 - Math.hypot(x[0] - mx, y[0] - my) / (cells[0].r * 2), 0, 0.4) : 0
@@ -600,6 +617,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         hx = ax + bw / 2 + ox * cs - oy * sn
         hy = ay + bh / 2 + ox * sn + oy * cs
       }
+      if (burst && i && form!.core && shape !== 'mark') { const s = 1 + burst * 0.3; hx = tx[0] + (hx - tx[0]) * s; hy = ty[0] + (hy - ty[0]) * s }
       if (shape === 'mark' && i) { const s = 1 + jaw * 0.05 * (c.g! + 1) + burst * (0.55 + c.g! * 0.2); hx = tx[0] + (hx - tx[0]) * s; hy = ty[0] + (hy - ty[0]) * s }
       if (focus >= 0 && c.g === focus) grow += 0.55
       if (i === hub) { hx += clamp((mx - hx) * 0.3, -8, 8); hy += clamp((my - hy) * 0.3, -8, 8) }
@@ -683,24 +701,87 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       r[i] += (c.r * grow - r[i]) * Math.min(1, dt * 12)
       fast = Math.max(fast, Math.abs(vx[i]) + Math.abs(vy[i]), Math.abs(c.r * grow - r[i]) * 20)
     }
-    const busy = held >= 0 || ringHeld >= 0 || press || sated || anger || waves.length || cracks.length || pulses.length || queue.length || shake || bite >= 0 || opening >= 0 || spinV.some((v) => v) || flung >= 0 || homing || lunge >= 0 || burst || squash || demoAt
+    const busy = held >= 0 || ringHeld >= 0 || press || sated || anger || waves.length || cracks.length || pulses.length || queue.length || shake || bite >= 0 || opening >= 0 || spinV.some((v) => v) || flung >= 0 || homing || lunge >= 0 || pop >= 0 || mood.act >= 0 || burst || squash || demoAt
       || glow.some((v) => v) || (shape === 'pairs' && cells.some((c, i) => c.matched && drawn[i] < 1))
     calm = fast < 1.5 && mix === 1 && !busy ? calm + dt : 0
   }
 
-  function part(name: keyof typeof ART | 'iris', dx = 0, dy = 0) {
-    const img = art[name]
-    if (!img?.complete || !img.naturalWidth || name === 'iris') return
-    const [px, py, w, h] = ART[name]
-    g!.drawImage(img, px + dx, py + dy, w, h)
+  const act = () => { mood.act = 0 }
+  /** A point on the service ork, in page pixels. */
+  const spot = (u: number, v: number): [number, number] => { const k = (POSE * r[0]) / 100; return [x[0] + (u - 50) * k, y[0] + (v - 50) * k] }
+  /** What each service's move does to the network around him. */
+  function perform(was: number, now: number) {
+    const cells = form!.cells
+    const at = (t: number) => was < t && now >= t
+    if (pose === 1) {
+      // The scan carries on past the page and picks out every node.
+      const line = ay + bh * (0.1 + now * 0.9)
+      for (let i = 1; i < N; i++) if (r[i] > 0.5 && Math.abs(y[i] - line) < 16) glow[i] = 1
+    } else if (pose === 2) {
+      for (const t of [0.12, 0.3, 0.42, 0.66]) if (at(t)) {
+        const [px, py] = spot(56.7, 54.4)
+        mood.flash = Math.max(mood.flash, 0.5)
+        shake = Math.max(shake, 3)
+        cracks.push({ x: px, y: py, t: 0, lines: [], shards: Array.from({ length: 7 }, (_, k) => ({ x: px, y: py, vx: (Math.random() - 0.5) * 620, vy: -200 - Math.random() * 420, s: 3.5, a: k })) })
+      }
+      if (at(0.45)) for (let i = 1; i < N; i++) if (cells[i].hollow) glow[i] = 1
+    } else if (pose === 3) {
+      if (at(0.45)) {
+        const [px, py] = spot(92, 62)
+        mood.flash = 1; burst = 1
+        impact(18, 0.08)
+        crack(px, py, 2.6)
+        wave(px, py, 2.6)
+      }
+    } else if (pose === 4) {
+      for (const t of [0.04, 0.2, 0.36]) if (at(t)) { const [px, py] = spot(18, 20); wave(px, py, 1.5); shake = Math.max(shake, 7); mood.flash = Math.max(mood.flash, 0.6) }
+    } else if (pose === 5) {
+      // Light passes from the manual to the team, one at a time.
+      for (let i = 1; i < N; i++) if (r[i] > 0.5) { const d = Math.hypot(x[i] - x[0], y[i] - y[0]) / (bh * 0.5); if (d > was * 1.3 && d <= now * 1.3) glow[i] = 1 }
+    } else if (pose === 6) {
+      if (at(0.3)) { const [px, py] = spot(33.6, 11.4); mood.flash = 1; burst = 0.9; wave(px, py, 2); impact(12, 0.06); for (let i = 1; i < N; i++) glow[i] = 1 }
+    }
+  }
+
+  /** Breath, blinks and lights. Runs on its own clock, even while everything else rests. */
+  function live(dt: number) {
+    mood.t += dt
+    // In quickly, out slowly, and harder when he is worked up.
+    const phase = (mood.t * (0.24 + mood.heat * 0.12)) % 1
+    const full = phase < 0.4 ? 0.5 - 0.5 * Math.cos((phase / 0.4) * Math.PI) : 0.5 + 0.5 * Math.cos(((phase - 0.4) / 0.6) * Math.PI)
+    mood.breath += (full - mood.breath) * Math.min(1, dt * 6)
+    const near = inside ? clamp(1.5 - Math.hypot(x[0] - mx, y[0] - my) / (r[0] * 1.7), 0, 1) : 0
+    mood.heat += (near - mood.heat) * Math.min(1, dt * 5)
+    mood.flash = mood.flash < 0.01 ? 0 : mood.flash * Math.exp(-dt * 4)
+    if (mood.t > blinkAt + 0.16) blinkAt = mood.t + 2 + Math.random() * 4
+    const b = (mood.t - blinkAt) / 0.16
+    mood.blink = b > 0 && b < 1 ? Math.sin(b * Math.PI) : 0
+    // The antenna whips with every move of the head.
+    const v = clamp((x[0] - lastX) / dt, -1500, 1500)
+    lastX = x[0]
+    swayV += (-mood.sway * 190 - swayV * 5 - v * 0.02 + Math.sin(mood.t * 2.3) * 0.7 + mood.flash * Math.sin(mood.t * 60) * 26) * dt
+    mood.sway = clamp(mood.sway + swayV * dt, -0.5, 0.5)
   }
 
   function drawHead() {
-    const s = r[0] / HEAD_R
     const giant = shape === 'mark'
+    mood.ex = ex; mood.ey = ey; mood.anger = anger
+    let size = 1
+    if (pop >= 0) size = pop < 0.15 ? 1 - 0.85 * (pop / 0.15) ** 2 : pop < 0.34 ? 0.15 + 0.97 * ((pop - 0.15) / 0.19) : 1.12 - 0.12 * Math.min(1, (pop - 0.34) / 0.1)
     g!.save()
     g!.translate(x[0], y[0])
-    g!.rotate(tilt)
+    g!.rotate(tilt + (pop >= 0 ? clamp((tx[0] - x[0]) / 1800, -0.35, 0.35) : 0))
+    if (pose && !giant) {
+      const k = ((POSE * r[0]) / 100) * size
+      g!.scale(k * (1 + squash * 0.07), k * (1 - squash * 0.09))
+      g!.translate(-50, -50 + squash * 5)
+      const done = ork.pose(pose, mood)
+      g!.restore()
+      if (done) return
+      g!.save()
+      g!.translate(x[0], y[0])
+    }
+    const s = (r[0] / HEAD_R) * size
     g!.scale(s, s)
     let drop = hang + jaw * (giant ? 20 : 62) - (giant ? anger * 6 : 0)
     if (giant) {
@@ -710,36 +791,23 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     }
     if (squash) { g!.translate(0, 190); g!.scale(1 + squash * 0.07, 1 - squash * 0.1); g!.translate(0, -190) }
     g!.translate(-200, -HEAD_C - jaw * (giant ? 5 : 12) - (lunge >= 0 && zoom < 1 ? (1 - zoom) * 420 : 0))
-    // The skull leans towards what he is watching, the jaw a little less, which gives the head depth.
-    const lx = ex * 0.9, ly = ey * 0.9 + anger * 3
-    if (giant) {
-      part('roar-head', lx, ly)
-      part('roar-jaw', lx * 0.4, drop + ly * 0.4)
-    } else {
-      if (drop > 4) {
-        g!.fillStyle = '#071410'
-        g!.fill(cavity(drop))
-      }
-      part('skull', lx, ly)
-      EYES.forEach(({ iris: [ix, iy] }, k) => {
-        g!.save()
-        g!.translate(lx, ly)
-        g!.clip(openings[k])
-        const img = art.iris
-        if (img.naturalWidth) g!.drawImage(img, k * 104, 0, 104, 104, ix - IRIS / 2 + ex * 0.75, iy - IRIS / 2 + ey * 0.55, IRIS, IRIS)
-        // Lids close in when he is angry.
-        if (anger) { g!.fillStyle = '#071410'; g!.fillRect(ix - 20, iy - 20, 40, 14 + anger * 5) }
-        g!.restore()
-      })
-      part('jaw', lx * 0.4, drop + ly * 0.4)
-    }
+    mood.drop = drop
+    ork.head(giant, mood)
     g!.restore()
   }
 
-  function paint(top: number) {
+  function paint(top: number, idle = false) {
     if (!g || !form) return
     const { cells, labels } = form
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    g.save()
+    if (idle) {
+      // Only he is moving, so only his part of the canvas is drawn again.
+      const w = r[0] * 1.75
+      g.beginPath()
+      g.rect(x[0] - w, y[0] - top - w, w * 2, w * (shape === 'mark' ? 2.4 : 2))
+      g.clip()
+    }
     g.clearRect(0, 0, W, H)
     const fade = still.matches ? 1 : Math.max(0, (mix - 0.35) / 0.65)
     const focus = shape === 'rings' && inside ? ringAt(Math.hypot(mx - ax - bw / 2, my - ay - bh / 2)) : -1
@@ -885,7 +953,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         g.textBaseline = 'middle'
         g.textAlign = 'center'
         for (const l of labels) {
-          const lx = x[l.i], ly = y[l.i] + labelY(l) + (l.i === 0 && !l.up ? jaw * 20 : 0)
+          const lx = x[l.i], ly = y[l.i] + labelY(l) 
           const half = g.measureText(diagram.labels[l.key]).width / 2 + 6
           g.fillStyle = ink.ground
           g.fillRect(lx - half, ly - size * 0.8, half * 2, size * 1.6)
@@ -895,11 +963,15 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       }
       g.restore()
     }
+    g.restore()
     g.globalAlpha = 1
   }
 
   function frame(now: number) {
     raf = 0
+    const idle = calm >= 0.2
+    // At rest he only breathes, which needs half the frames.
+    if (idle && now - last < 30) { raf = requestAnimationFrame(frame); return }
     const dt = last ? Math.min((now - last) / 1000, 0.034) : 0.016
     last = now
     velocity = velocity * 0.5 + ((scrollY - seen) / dt) * 0.5
@@ -911,7 +983,10 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (!form) return
     if (inside) { mx = cx + scrollX; my = cy + scrollY }
     if (inside && held < 0 && !finger && (scrolled || count++ % 4 === 0)) light(onLink || mix < 1 ? -1 : pick(mx, my))
+    const onStage = form.core && y[0] + r[0] * 2 > scrollY && y[0] - r[0] * 2 < scrollY + innerHeight
+    if (!still.matches && onStage && !(freeze > 0)) live(dt)
     if (still.matches) calm = 1
+    else if (idle && calm >= 0.2) {}
     else if (freeze > 0) { freeze -= dt; calm = 0 }
     else { step(dt / 2); step(dt / 2) }
     const page = canvas.parentElement!.offsetHeight
@@ -919,8 +994,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     const jx = shake ? Math.sin(now * 0.09) * shake : 0
     const jy = shake ? Math.cos(now * 0.117) * shake : 0
     canvas.style.transform = `translate(${jx.toFixed(1)}px, ${(top + jy).toFixed(1)}px)`
-    paint(top)
-    if (calm < 0.2) raf = requestAnimationFrame(frame)
+    paint(top, idle && calm >= 0.2)
+    if (calm < 0.2 || (onStage && !still.matches)) raf = requestAnimationFrame(frame)
   }
 
   let bitten = false, over = false, focused = false
@@ -999,6 +1074,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   const off = new AbortController()
   const on = { signal: off.signal, passive: true }
   addEventListener('scroll', stir, on)
+  addEventListener('ork-art', wake, on)
   addEventListener('resize', resize, on)
   if (!still.matches) {
     addEventListener('pointermove', move, on)

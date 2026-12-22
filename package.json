@@ -2,6 +2,7 @@
   "name": "ork-ai-labs",
   "version": "1.0.0",
   "private": true,
+  "engines": { "node": "24.x" },
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/guard.mjs && next build",

@@ -41,18 +41,28 @@ await Promise.all([
   }, { javaScriptEnabled: false }),
   test('reduced motion: changes are instant', async (page) => {
     await page.evaluate(() => document.querySelector('#build').scrollIntoView({ block: 'center' }))
-    await page.waitForTimeout(400)
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(1000)
     const a = await ink(page)
     await page.waitForTimeout(500)
     return a !== (await ink(page)) && 'still moving'
   }, still),
+  // The ork never stops breathing, so this looks at a section he is not in.
   test('motion comes to rest', async (page) => {
-    await page.mouse.click(1200, 600)
+    await page.locator('[data-net=streams]').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.waitForTimeout(1500)
+    await page.mouse.click(700, 450)
     await page.mouse.move(700, 5)
     await page.waitForTimeout(8000)
     const a = await ink(page)
     await page.waitForTimeout(400)
     return a !== (await ink(page)) && 'never settles'
+  }),
+  test('the ork breathes at rest', async (page) => {
+    await page.waitForTimeout(6000)
+    const a = await ink(page)
+    await page.waitForTimeout(700)
+    return a === (await ink(page)) && 'he is holding his breath'
   }),
   test('a cell can be dragged and springs back', async (page) => {
     await page.waitForTimeout(3500)
