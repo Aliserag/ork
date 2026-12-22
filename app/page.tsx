@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, MAILTO, about, contact, cta, diagram, footer, header, hero, reach, steps, work } from '@/content/site'
+import { CONTACT_EMAIL, MAILTO, about, contact, cta, diagram, earlier, footer, header, hero, reach, steps, work } from '@/content/site'
 import { Living } from '@/components/Living'
 import { Wordmark } from '@/components/Mark'
 import { Teeth } from '@/components/Teeth'
@@ -106,6 +106,10 @@ export default function Page() {
           <div className="over lg:col-span-6">
             <h2 id="about-title" className="section-title big-name">{about.headline}</h2>
             {about.paragraphs.map((p) => <p key={p} className="lead mt-6">{p}</p>)}
+            <p className="mt-8 max-w-[34rem] text-[var(--quiet)]">{earlier.text}</p>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+              {earlier.sources.map((x) => <li key={x.url}><a href={x.url}>{x.label}</a></li>)}
+            </ul>
           </div>
           <Network shape="rings" className="aspect-square w-full lg:col-span-6 lg:-mx-[4%] lg:w-[108%]" />
         </div>

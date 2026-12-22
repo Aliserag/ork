@@ -160,7 +160,7 @@ export const work: {
   items: { name: string; text: string; stats?: { n: string; t: string }[]; pattern: Pattern; sources: { label: string; url: string }[] }[]
 } = {
   headline: 'Where the muscle comes from.',
-  intro: 'What we worked on before opening the lab in 2026.',
+  intro: 'Most of this came before the lab, which opened in 2026.',
   items: [
     {
       name: '99 of 100',
@@ -193,25 +193,26 @@ export const work: {
       ],
     },
     {
-      name: 'Built to unlock $3B',
-      text: 'in relief for small businesses. CovidImpact, the AI we started in the first weeks of the pandemic, made IBM’s top three COVID‑19 solutions in Call for Code and won its category at UNESCO’s CodeTheCurve.',
+      name: '9 winners, 354 entries',
+      text: 'and OpenBook was one of the nine picked by The Graph at ETHOnline 2026, where it also made the finals. It’s a marketplace where AI agents buy data and get their money back if it’s stale.',
       pattern: 'pairs',
       sources: [
-        { label: 'Call for Code', url: 'https://www.callforcode.org/call-for-code-announces-top-three-covid-19-solutions-headed-to-development-pipeline-at-ibm-think' },
-        { label: 'UNESCO', url: 'https://www.unesco.org/en/articles/winners-codethecurve-global-hackathon-find-innovative-solutions-covid-19-crisis' },
+        { label: 'The Graph, 2026', url: 'https://thegraph.com/blog/q3-2026-in-review/' },
+        { label: 'OpenBook code', url: 'https://github.com/Aliserag/OpenBook' },
       ],
     },
     {
-      name: 'Headlines on three continents',
-      text: 'CovidImpact made the news in Kazakhstan, India, Canada, the US and Europe.',
+      name: '1st of 32',
+      text: 'at the Harvest Anti-Muslim Hate Hackathon. Rancor is our eval and benchmark for discrimination in AI. It shows which models fail, and publishes every answer so you can check.',
+      stats: [
+        { n: '337', t: 'test prompts' },
+        { n: '5', t: 'major AI models' },
+        { n: '3,185', t: 'scored answers' },
+      ],
       pattern: 'shield',
       sources: [
-        { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },
-        { label: 'TechRepublic', url: 'https://www.techrepublic.com/article/ibm-highlights-three-call-for-code-global-challenge-responses-to-fight-covid-19/' },
-        { label: 'The Next Web', url: 'https://thenextweb.com/neural/2020/05/07/ibms-call-for-code-showcases-promising-solutions-for-common-pandemic-problems/' },
-        { label: 'Voice of America', url: 'https://learningenglish.voanews.com/a/hackathon-winners-provide-solutions-for-fighting-covid-19/5408592.html' },
-        { label: 'The Economic Times', url: 'https://economictimes.indiatimes.com/tech/internet/covid-19-indian-team-among-3-chosen-for-ibms-call-for-code-challenge/articleshow/75573248.cms' },
-        { label: 'BCBusiness', url: 'https://www.bcbusiness.ca/UBC-grads-create-app-for-small-businesses-struggling-during-COVID-19' },
+        { label: 'Rancor leaderboard', url: 'https://rancor.litai.ca' },
+        { label: 'Rancor code', url: 'https://github.com/Aliserag/Rancor' },
       ],
     },
   ],
@@ -221,6 +222,16 @@ export const about = {
   headline: 'Who holds the leash.',
   paragraphs: [
     'Ork AI Labs is an independent AI lab in Texas. Ali Serag El‑Din owns it, runs it and feeds the ork.',
+  ],
+}
+
+/** One older win, kept to a line. */
+export const earlier = {
+  text: 'In 2020 we started CovidImpact, AI built to unlock $3B in relief for small businesses. It made the top three COVID‑19 solutions in IBM’s Call for Code.',
+  sources: [
+    { label: 'Call for Code', url: 'https://www.callforcode.org/call-for-code-announces-top-three-covid-19-solutions-headed-to-development-pipeline-at-ibm-think' },
+    { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },
+    { label: 'TechRepublic', url: 'https://www.techrepublic.com/article/ibm-highlights-three-call-for-code-global-challenge-responses-to-fight-covid-19/' },
   ],
 }
 
