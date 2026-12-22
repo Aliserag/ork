@@ -66,7 +66,7 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
         {Object.entries(nuts).map(([tone, d]) => <path key={tone} d={d} fill={TONES[Number(tone)]} />)}
         <path d={holes} stroke="var(--ground)" strokeWidth="4" strokeLinecap="round" />
         {(shape === 'hero' || shape === 'mark') && <use href={shape === 'mark' ? '#ork-roar' : '#ork'} transform={place(core)} />}
-        {(shape === 'rings' || shape === 'tables') && <PoseImage n={shape === 'rings' ? 2 : 5} core={core} />}
+        {(shape === 'rings' || shape === 'tables') && <PoseImage n={shape === 'rings' ? 2 : 5} core={core} big={shape === 'tables' ? 1.4 : 1} />}
         {f.labels.map((l) => (
           <text key={l.key} x={f1(cells[l.i].x)} y={f1(cells[l.i].y + labelY(l) + 4)} textAnchor="middle">{diagram.labels[l.key]}</text>
         ))}
@@ -80,10 +80,10 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
   )
 }
 
-function PoseImage({ n, core }: { n: number; core: { x: number; y: number; r: number } }) {
+function PoseImage({ n, core, big = 1 }: { n: number; core: { x: number; y: number; r: number }; big?: number }) {
   const name = `s${n}` as Part
   const [x, y, w, h] = ART[name]
-  const k = (POSE * core.r) / 100
+  const k = ((POSE * core.r) / 100) * big
   return <image href={src(name)} x={f1(core.x + (x - 50) * k)} y={f1(core.y + (y - 50) * k)} width={f1(w * k)} height={f1(h * k)} />
 }
 

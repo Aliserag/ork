@@ -41,8 +41,7 @@
 .net-live .net.on > :is(svg, img) { opacity: 0; transition: none; }
 /* A finished drawing stays as a ghost until its cells have arrived. */
 @media (prefers-reduced-motion: no-preference) { .net-live .net.on:is([data-net='streams'], [data-net='pairs'], [data-net='tables']) > svg { animation: ghost 650ms both; } }
-@media (prefers-reduced-motion: no-preference) { .net-live .net.on[data-net='shield'] > svg { animation: hold 560ms both; } }
-@keyframes hold { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
+.net-live .net.on[data-net='shield']:not(.landed) > svg { opacity: 1; }
 @keyframes ghost { 0% { opacity: 1; } 25%, 70% { opacity: 0.4; } 100% { opacity: 0; } }
 /* These two make an entrance, so they stay hidden until they have been seen. */
 .net-live .net[data-net='mark']:not(.seen) svg, .net-live #service-diagram .net:not(.seen[data-state='6']) > * { opacity: 0; }
@@ -59,11 +58,15 @@
 /* On a phone each service ork leans off a different edge. */
 .service-phone { width: 116%; margin-left: 0; }
 article:nth-child(even) > div > .service-phone, .service-phone[data-state='3'] { margin-left: -16%; }
+/* Upskilling comes right up to the glass. */
+@media (max-width: 639px) { .service-phone[data-state='5'] { width: 158%; max-width: none; margin: -14% 0 2% -28%; } }
+nav[data-ink] { transition: opacity 180ms; }
+.net-act nav[data-ink] { opacity: 0; }
 /* The stage for the services: odd ones stand right, even ones left. Build and upskilling fill the screen. */
 #service-diagram { --out: calc((100vw - var(--wide)) / 2); }
 #service-diagram .net { width: min(52vw, 94svh, 940px); aspect-ratio: 1; margin-inline: auto max(5rem, calc(var(--out) - 3rem)); }
 #service-diagram .net[data-state='2'] { margin-inline: max(-3rem, calc(var(--out) - 9rem)) auto; }
-#service-diagram .net[data-state='3'] { width: min(60vw, 120svh, 1200px); margin-inline: auto 5.5rem; }
+#service-diagram .net[data-state='3'] { width: min(60vw, 120svh, 1200px); margin-inline: auto 7rem; }
 #service-diagram .net[data-state='4'] { width: min(58vw, 104svh, 1040px); margin-inline: max(-5rem, calc(var(--out) - 12rem)) auto; }
 #service-diagram .net[data-state='5'] { width: min(56vw, 116svh, 1120px); margin: 26svh 5rem 0 auto; }
 #service-diagram .net[data-state='6'] { width: min(60vw, 108svh, 1080px); margin: 8svh auto 0 max(-7rem, calc(var(--out) - 15rem)); }
@@ -87,7 +90,7 @@ article:nth-child(even) > div > .service-phone, .service-phone[data-state='3'] {
   html:not(.net-live) .net[data-net='hero'] svg { animation: show 1ms 1.6s both; }
   .jolt { animation: jolt 260ms; }
   /* His shadow grows while he falls. */
-  html:not(.net-live) .hero-net::before { content: ''; position: absolute; left: 24%; right: 24%; top: 74%; height: 12%; border-radius: 50%; background: #3f8f73; filter: blur(26px); animation: shadow 1.4s ease-in both; }
+  html:not(.net-live) .hero-net::before { content: ''; position: absolute; left: 24%; right: 24%; top: 74%; height: 12%; border-radius: 50%; background: #7fe0bd; filter: blur(30px); animation: shadow 1.4s ease-in both; }
 }
 @keyframes show { from { opacity: 0; } }
 @keyframes shadow { from { opacity: 0; transform: scale(0.2); } }
@@ -105,12 +108,26 @@ article:nth-child(even) > div > .service-phone, .service-phone[data-state='3'] {
 .big-name { font-size: clamp(3rem, 1.5rem + 3.9vw, 5.25rem); }
 .lead { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); line-height: 1.45; }
 @media (min-width: 640px) and (max-width: 1023px) { .hero-title { font-size: 5rem; } .name { font-size: 3.75rem; } }
-.build-name { font-size: clamp(4.5rem, 2rem + 8.4vw, 11rem) !important; line-height: 0.85; }
+.build-name { font-size: clamp(4.5rem, 2rem + 8.4vw, 9rem); line-height: 0.85; }
+/* Build is a poster: the word fills the screen and he stands in front of it. */
+@media (min-width: 1024px) {
+  #build .service-words { z-index: auto; }
+  #build .service-words p { position: relative; z-index: 2; }
+  .build-name { position: relative; z-index: 0; font-size: min(24vw, 46svh); line-height: 0.8; margin-left: -0.03em; white-space: nowrap; }
+}
 @media (min-width: 1600px) { .hero-title { font-size: 7.25rem; } .section-title { font-size: 4.5rem; } .big-name { font-size: 5.75rem; } .name { font-size: 5.25rem; } }
 
-/* The address stays on one line inside his mouth. */
-.email { white-space: nowrap; font-size: 0.9375rem; font-variation-settings: 'wdth' 78; }
-@media (min-width: 1024px) { .email { font-size: 1.375rem; } }
+/* The giant is sized to the screen, so his mouth and the address are seen together. */
+:root { --giant: 52rem; }
+@media (min-width: 1024px) { :root { --giant: min(66rem, 122svh); } }
+.giant { width: var(--giant); margin-left: calc(var(--giant) / -2); }
+/* The address, as wide as his jaw. Links to it land with his face above. */
+.email { margin-top: calc(var(--giant) * 0.085); scroll-margin-top: calc(100svh - 8.5rem); }
+@media (min-width: 1024px) { .email { margin-top: calc(var(--giant) * 0.115); } }
+.email { white-space: nowrap; font-size: clamp(1.375rem, 7.2vw, 2.75rem); line-height: 1.1; font-variation-settings: 'wdth' 82, 'opsz' 96; font-weight: 800; }
+@media (min-width: 1024px) { .email { font-size: clamp(3rem, 4.4vw, 5.25rem); } }
+.email a { text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.contact-link { margin: -0.75rem -1.5rem; padding: 0.75rem 1.5rem; background: radial-gradient(closest-side, var(--ground) 62%, transparent); }
 .giant-name { max-width: none; font: 800 calc(min(100vw - 2.5rem, var(--wide)) / 5.08)/1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; color: var(--ink); margin-bottom: 0.12em; }
 
 /* Hovering the wordmark drops the iron jaw, then slams it shut. */

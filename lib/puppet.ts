@@ -1,6 +1,7 @@
 import { ART, FACE, HINGE, POSES, ROAR_FACE, src, type Part } from './ork'
 
-export type Art = Record<string, HTMLImageElement>
+export type Art = Record<string, HTMLCanvasElement | HTMLImageElement>
+const size = (i: Art[string]) => ('naturalWidth' in i ? { w: i.naturalWidth, h: i.naturalHeight } : { w: i.width, h: i.height })
 /** Everything about how he feels right now. Drawing reads this and changes nothing. */
 export type Mood = {
   t: number // seconds, drives lights and flicker
@@ -22,7 +23,22 @@ const DARK = '#071410'
 
 export async function loadArt(): Promise<Art> {
   const art: Art = {}
-  const get = (name: string) => { const i = new Image(); i.src = src(name); art[name] = i; return i.decode().catch(() => {}).then(() => { dispatchEvent(new Event('ork-art')) }) }
+  // A phone shows him small, so it draws from half-size copies. The giant stays sharp.
+  const small = innerWidth < 700
+  const get = async (name: string) => {
+    const i = new Image()
+    i.src = src(name)
+    try { await i.decode() } catch { return }
+    if (small && name !== 'eyes' && !name.startsWith('roar')) {
+      const c = document.createElement('canvas')
+      c.width = Math.round(i.naturalWidth / 2); c.height = Math.round(i.naturalHeight / 2)
+      const p = c.getContext('2d')!
+      p.imageSmoothingQuality = 'high'
+      p.drawImage(i, 0, 0, c.width, c.height)
+      art[name] = c
+    } else art[name] = i
+    dispatchEvent(new Event('ork-art'))
+  }
   await Promise.all(['skull', 'jaw', 'antenna', 'eyes'].map(get))
   // The rest loads on its own time, in the order the page needs it.
   void (async () => { for (const n of ['s1', 's2', 's3', 's4', 's5', 's6', 'roar-head', 'roar-jaw']) await get(n) })()
@@ -46,7 +62,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     g.drawImage(dot, x - r, y - r, r * 2, r * 2)
     g.globalAlpha = 1
   }
-  const ready = (name: string) => !!art[name]?.complete && art[name].naturalWidth > 0
+  const ready = (name: string) => !!art[name]
   const part = (name: Part, dx = 0, dy = 0) => {
     if (!ready(name)) return
     const [x, y, w, h] = ART[name]
@@ -183,7 +199,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
   function patchOf(name: Part, [cx, cy, rx, ry]: number[], kind: string) {
     if (jaws[name + kind]) return jaws[name + kind]
     const [x, y, w, h] = ART[name]
-    const img = art[name], k = img.naturalWidth / w
+    const img = art[name], k = size(img).w / w
     const c = document.createElement('canvas')
     c.width = Math.ceil(rx * 2 * k); c.height = Math.ceil(ry * 2 * k)
     const p = c.getContext('2d')!
@@ -199,12 +215,12 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
   const stage = document.createElement('canvas'), sg = stage.getContext('2d')!
   const bodies: Record<string, HTMLCanvasElement> = {}
   function turned(name: Part, q: number[], hx: number, hy: number) {
-    const img = art[name], [x, y, w, h] = ART[name], k = img.naturalWidth / w
+    const img = art[name], [x, y, w, h] = ART[name], k = size(img).w / w
     const head = patchOf(name, q, 'head')
     const left = (q[0] - q[2] - x) * k, up = (q[1] - q[3] - y) * k
     if (!bodies[name]) {
       const c = document.createElement('canvas')
-      c.width = img.naturalWidth; c.height = img.naturalHeight
+      c.width = size(img).w; c.height = size(img).h
       const p = c.getContext('2d')!
       p.drawImage(img, 0, 0)
       p.globalCompositeOperation = 'destination-out'
@@ -214,7 +230,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
       p.fillRect(0, 0, 2, 2)
       bodies[name] = c
     }
-    stage.width = img.naturalWidth; stage.height = img.naturalHeight
+    stage.width = size(img).w; stage.height = size(img).h
     sg.drawImage(bodies[name], 0, 0)
     sg.globalCompositeOperation = 'lighter'
     sg.drawImage(head, left + hx * k, up + hy * k)
@@ -270,6 +286,14 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     const patch = patchOf(name, jaw, 'jaw')
     const heave = 0.1 + m.breath * 2.1 + (n === 4 || n === 6 ? pulse(a, 0, 0.8) * 1.3 : 0)
     g.drawImage(patch, jaw[0] - jaw[2] + sx + m.grind * 0.12, jaw[1] - jaw[3] + sy + heave, jaw[2] * 2, jaw[3] * 2)
+    // What he holds moves on its own: the manual is lifted and slammed, the plan is yanked wide.
+    const prop = POSES[n - 1].prop
+    if (prop && a >= 0 && a < 0.4) {
+      const [px, py, pw, ph] = prop
+      const lift = n === 5 ? (a < 0.09 ? Math.sin((a / 0.09) * 1.57) : a < 0.12 ? 1 - ((a - 0.09) / 0.03) * 1.4 : -0.4 * Math.exp(-(a - 0.12) * 14) * Math.cos((a - 0.12) * 50)) : 0
+      const wide = n === 1 ? 1 + 0.17 * (a < 0.06 ? a / 0.06 : Math.exp(-(a - 0.06) * 9) * Math.cos((a - 0.06) * 26)) : 1
+      g.drawImage(patchOf(name, prop, 'prop'), px - pw * wide, py - ph - lift * 9, pw * 2 * wide, ph * 2)
+    }
     glow(lens[0] + sx + m.ex * 0.11, lens[1] + sy + m.ey * 0.11, 8 + m.heat * 3 + m.flash * 8, 0.35 + 0.12 * Math.sin(m.t * 2) + m.heat * 0.3 + m.flash * 0.6)
     glow(bulb[0], bulb[1], 5 + m.flash * 7, 0.35 + 0.35 * Math.max(0, Math.sin(m.t * 3)) + m.flash)
     if (m.snort >= 0) for (let k = 0; k < 12; k++) {

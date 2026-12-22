@@ -35,7 +35,7 @@ export function build(shape: Shape, w: number, h: number, state = 0): Formation 
   return f
 }
 
-export const labelY = (l: Label) => (l.up ? -1 : 1) * (l.ext + 21)
+export const labelY = (l: Label) => (l.up ? -1 : 1) * (l.ext + 25)
 
 /** Scale a drawing made in a 600 unit square to fit the box, centered. */
 function fit(f: Formation, w: number, h: number, zoom = 1) {
@@ -181,7 +181,7 @@ function service(f: Formation, w: number, h: number, state: number) {
     if (!c.r) continue
     const under = f.labels.some((l) => {
       const b = f.cells[l.i], ly = b.y + labelY(l)
-      for (let t = 0; t <= 1; t += 0.25) if (Math.abs(c.x + (q.x - c.x) * t - b.x) < 60 && Math.abs(c.y + (q.y - c.y) * t - ly) < 15) return true
+      for (let t = 0; t <= 1; t += 0.25) if (Math.abs(c.x + (q.x - c.x) * t - b.x) < 60 && Math.abs(c.y + (q.y - c.y) * t - ly) < 19) return true
       return false
     })
     if (under || (c.p >= FILL && !q.r)) c.r = 0
@@ -346,7 +346,7 @@ export const RING_R = [152, 186, 220, 254]
 /** About: growth rings, one season outside the next. */
 function rings(f: Formation, w: number, h: number) {
   f.tie = 0
-  Object.assign(f.cells[0], { x: 300, y: 300, r: 100, tone: 2, g: -1 })
+  Object.assign(f.cells[0], { x: 300, y: 300, r: 124, tone: 2, g: -1 })
   const radii = RING_R
   const sum = radii.reduce((a, b) => a + b, 0)
   let i = 1

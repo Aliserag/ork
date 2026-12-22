@@ -16,8 +16,8 @@ export default function Page() {
 
       <header data-ground="moss">
         <div className="wrap over flex h-20 items-center justify-between">
-          <a href="#top" className="plain ork font-display text-[2rem] leading-none font-extrabold tracking-[-0.01em]"><Wordmark /></a>
-          <a href="#contact" className="-mr-3 bg-[var(--ground)] px-3 py-1">{header.contact}</a>
+          <a href="#top" className="plain ork font-display text-[2rem] leading-none font-extrabold tracking-[-0.01em]"><Wordmark small /></a>
+          <a href="#contact" className="contact-link">{header.contact}</a>
         </div>
       </header>
 
@@ -82,16 +82,16 @@ export default function Page() {
 
       <section data-ground="moss" aria-labelledby="contact-title" className="overflow-x-clip pt-10 pb-24 lg:pt-10 lg:pb-32">
         <Teeth n={6} />
-        <div className="relative left-1/2 aspect-square -ml-[26rem] w-[52rem] lg:-ml-[33rem] lg:w-[66rem]">
+        <div className="giant relative left-1/2 aspect-square">
           <Network shape="mark" w={800} h={800} className="absolute inset-0" />
-          <div id="contact" className="pointer-events-none absolute inset-x-[36.5%] top-[50.5%] bottom-[28.5%] z-2 flex scroll-mt-[25rem] lg:scroll-mt-[27rem] flex-col items-center justify-center text-center *:pointer-events-auto">
+          <div className="pointer-events-none absolute inset-x-[36.5%] top-[50.5%] bottom-[28.5%] z-2 flex flex-col items-center justify-center text-center *:pointer-events-auto">
             <h2 id="contact-title" className="section-title">{contact.headline}</h2>
             <p className="mt-2">{contact.line}</p>
-            <p className="email font-display font-semibold">
-              <a href={`mailto:${CONTACT_EMAIL}`} data-bite className="inline-block leading-tight">{CONTACT_EMAIL}</a>
-            </p>
           </div>
         </div>
+        <p id="contact" className="email over mx-auto max-w-none text-center font-display">
+          <a href={`mailto:${CONTACT_EMAIL}`} data-bite className="inline-block">{CONTACT_EMAIL}</a>
+        </p>
       </section>
       </main>
 

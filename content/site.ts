@@ -101,7 +101,7 @@ export const work: {
 } = {
   headline: 'Ali’s work before Ork AI Labs',
   intro:
-    'Ali Serag El-Din owns and manages Ork AI Labs, formed in 2026. The work below is his, done before the company existed.',
+    'Ork AI Labs was formed in 2026. Its owner, Ali Serag El-Din, did the work below before then.',
   items: [
     {
       name: 'Flow',
