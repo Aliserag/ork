@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-fieldstone: #eef1ec;
+  --color-moss: #16302a;
+  --color-ork-green: #2f6b4f;
+  --color-cobalt: #3047d8;
+  --color-lichen: #c9d3cc;
+  --color-lichen-ink: #5e7066;
+  --font-display: var(--font-bricolage), 'Arial Narrow', sans-serif;
+  --font-body: var(--font-instrument), 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-fieldstone); color: var(--color-moss); font: 400 1.0625rem/1.55 var(--font-body); }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; }
+  p { text-wrap: pretty; max-width: 62ch; }
+  a:not(.plain) { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color 150ms, text-decoration-color 150ms; }
+  a:not(.plain):is(:hover, :focus-visible) { color: var(--link-on); text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  ::selection { background: var(--color-ork-green); color: var(--color-fieldstone); }
+  @media (min-width: 1024px) { body { font-size: 1.125rem; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } a:not(.plain) { transition: none; } }
+}
+
+/* Each ground sets its own ink, so the network and the text invert together. */
+[data-ground] { position: relative; background: var(--ground); color: var(--ink); }
+:root, [data-ground='field'] { --soft: var(--color-lichen-ink); --dim: var(--color-lichen); --ground: var(--color-fieldstone); --ink: var(--color-moss); --quiet: var(--color-lichen-ink); --thread: var(--color-ork-green); --link: var(--color-ork-green); --link-on: var(--color-cobalt); --focus: var(--color-cobalt); }
+[data-ground='moss'] { --soft: #8fa698; --dim: #3d5a50; --ground: var(--color-moss); --ink: var(--color-fieldstone); --quiet: var(--color-lichen); --thread: var(--color-lichen); --link: var(--color-fieldstone); --link-on: var(--color-lichen); --focus: var(--color-fieldstone); }
+[data-ground='green'] { --soft: var(--color-lichen); --dim: #5b8c74; --ground: var(--color-ork-green); --ink: var(--color-fieldstone); --quiet: var(--color-fieldstone); --thread: var(--color-fieldstone); --link: var(--color-fieldstone); --link-on: var(--color-fieldstone); --focus: var(--color-fieldstone); }
+[data-ground='lichen'] { --soft: var(--color-lichen-ink); --dim: #a9b8ae; --ground: var(--color-lichen); --ink: var(--color-moss); --quiet: var(--color-moss); --thread: var(--color-ork-green); --link: var(--color-moss); --link-on: var(--color-cobalt); --focus: var(--color-cobalt); }
+
+/* Grounds, then the network, then content. */
+.net-canvas { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+.over { position: relative; z-index: 2; }
+.net { touch-action: pan-y; }
+.net svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.net-live .net svg { visibility: hidden; }
+.net text { font: 400 13px var(--font-body); fill: var(--quiet); stroke: var(--ground); stroke-width: 8px; paint-order: stroke; }
+.net-grab, .net-grab * { cursor: grab; }
+.net-held, .net-held * { cursor: grabbing; user-select: none; }
+
+.net > svg { pointer-events: none; }
+
+:root { --wide: 1200px; }
+@media (min-width: 1600px) { :root { --wide: 1440px; } }
+.wrap { width: min(100% - 2.5rem, var(--wide)); margin-inline: auto; }
+
+.hero-title, .section-title, .name { font-weight: 800; font-variation-settings: 'wdth' 82, 'opsz' 96; }
+.hero-title { font-size: clamp(2.5rem, 1.6rem + 3.5vw, 4.75rem); line-height: 0.98; letter-spacing: -0.005em; }
+.hero-title .line { display: block; white-space: nowrap; }
+.section-title { font-size: clamp(2.375rem, 1.5rem + 3vw, 4rem); line-height: 1; letter-spacing: -0.005em; }
+.name { font-size: clamp(2.125rem, 1.6rem + 1.7vw, 3.25rem); line-height: 1; letter-spacing: -0.005em; }
+.big-name { font-size: clamp(3.25rem, 1.6rem + 5.2vw, 6rem); }
+.lead { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); line-height: 1.45; }
+@media (min-width: 1600px) { .hero-title { font-size: 5.75rem; } .section-title { font-size: 4.5rem; } .big-name { font-size: 7rem; } .name { font-size: 4.25rem; } }
+
+/* Hovering the wordmark drops the iron jaw, then slams it shut. */
+.ork .jaw, .ork .skull { transform-box: view-box; }
+@media (prefers-reduced-motion: no-preference) {
+  .ork:is(:hover, :focus-visible) .jaw { animation: jaw 520ms both; }
+  .ork:is(:hover, :focus-visible) .skull { animation: skull 520ms both; }
+}
+@keyframes jaw { 0%, 100% { transform: none; } 42%, 62% { transform: translateY(26px); } 74% { transform: translateY(-7px); } 86% { transform: translateY(2px); } }
+@keyframes skull { 0%, 100% { transform: none; } 42%, 62% { transform: translateY(-9px); } 74% { transform: translateY(4px); } }
