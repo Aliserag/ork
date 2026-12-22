@@ -56,6 +56,17 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
   fall.addColorStop(1, `rgba(${MINT}, 0)`)
   dg.fillStyle = fall
   dg.fillRect(0, 0, 64, 64)
+  // The same, in pale steam.
+  const cloud = document.createElement('canvas')
+  cloud.width = cloud.height = 64
+  const cg = cloud.getContext('2d')!
+  const haze = cg.createRadialGradient(32, 32, 0, 32, 32, 32)
+  haze.addColorStop(0, 'rgba(206, 222, 214, 0.9)')
+  haze.addColorStop(0.5, 'rgba(206, 222, 214, 0.35)')
+  haze.addColorStop(1, 'rgba(206, 222, 214, 0)')
+  cg.fillStyle = haze
+  cg.fillRect(0, 0, 64, 64)
+  const puff = (x: number, y: number, r: number, a: number) => { g.globalAlpha = a; g.drawImage(cloud, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1 }
   const glow = (x: number, y: number, r: number, a: number) => {
     if (a <= 0.01) return
     g.globalAlpha = Math.min(1, a)
@@ -186,10 +197,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
         const life = m.snort * 1.35 - (k % 7) * 0.05
         if (life < 0 || life > 1) continue
         const side = k % 2 ? 1 : -1, far = life ** 0.6
-        g.fillStyle = `rgba(201, 224, 214, ${0.34 * (1 - life)})`
-        g.beginPath()
-        g.arc(200 + side * (26 + far * (70 + noise(k, 3) * 70)), (giant ? 448 : 356) + drop - far * noise(k, 4) * 46, 6 + far * 26, 0, 7)
-        g.fill()
+        puff(200 + side * (26 + far * (70 + noise(k, 3) * 70)), (giant ? 448 : 356) + drop - far * noise(k, 4) * 46, 12 + far * 46, 0.5 * (1 - life))
       }
     }
   }
@@ -330,8 +338,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
       const life = m.snort * 1.35 - (k % 6) * 0.06
       if (life < 0 || life > 1) continue
       const side = k % 2 ? 1 : -1, far = life ** 0.6
-      g.fillStyle = `rgba(150, 176, 164, ${0.42 * (1 - life)})`
-      g.beginPath(); g.arc(jaw[0] + side * (3 + far * (8 + noise(k, 3) * 8)), jaw[1] + 2 - far * noise(k, 4) * 6, 0.8 + far * 3.2, 0, 7); g.fill()
+      puff(jaw[0] + side * (3 + far * (8 + noise(k, 3) * 8)), jaw[1] + 2 - far * noise(k, 4) * 6, 1.6 + far * 5.6, 0.7 * (1 - life))
     }
     if (m.flash > 0.2) bolt(bulb[0], bulb[1], m, 9, m.flash)
 
