@@ -1,5 +1,7 @@
 // Every visible string on the site lives here.
 export const CONTACT_EMAIL = 'warchief@orkconsulting.com'
+export const mail = (subject: string) => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+export const MAILTO = mail('We’re stuck on something')
 
 export const company = {
   name: 'Ork AI Labs',
@@ -7,67 +9,112 @@ export const company = {
 }
 
 export const meta = {
-  title: 'Ork AI Labs | AI and blockchain platforms and developer relations',
+  title: 'Ork AI Labs | Less slop. More muscle.',
   description:
-    'Ork AI Labs LLC designs and builds AI and blockchain software platforms and runs the developer relations for them. Cedar Park, Texas.',
+    'Stuck AI product? Untrained team? Missing from ChatGPT’s answers? Bring Ork a problem. AI agents, R&D, LLM costs, team training, AI search and go-to-market.',
 }
 
-export const header = { skip: 'Skip to content', contact: 'Contact' }
+export const cta = 'Bring Ork a problem'
+export const header = { skip: 'Skip to content', contact: cta }
 
 export const hero = {
-  headline: 'AI and blockchain platforms, built to be built on.',
+  headline: 'Less slop. More muscle.',
   paragraph:
-    'Ork AI Labs designs and builds the platform and runs its developer relations: education, docs, onboarding, support and partnerships. One company does both, so the docs are written alongside the product.',
-  status: 'Ork AI Labs LLC, Cedar Park, Texas. Founded in 2026.',
+    'Ork AI Labs finishes the AI product you’re stuck on, cuts the LLM bill and trains your team to use the stuff. Then it goes to work on getting ChatGPT to say your name.',
+  second: 'See what Ork does',
+}
+
+/** What brought the reader here, each tied to the service that answers it. */
+export const pains = {
+  headline: 'Sound familiar?',
+  items: [
+    { text: 'The AI pilot has been “almost ready” since spring.', to: 'build', answer: 'Ship it' },
+    { text: 'Everyone has a license. Nobody uses it.', to: 'upskilling', answer: 'Make your team dangerous' },
+    { text: 'The LLM bill doubled and finance has questions.', to: 'build', answer: 'Cut the bill' },
+    { text: 'ChatGPT keeps recommending your competitor.', to: 'developer-relations', answer: 'Get named by ChatGPT' },
+    { text: 'Your team’s emails have started to “delve”.', to: 'upskilling', answer: 'Kill the slop' },
+    { text: 'The demo was magic until it met your data.', to: 'prototyping', answer: 'Prove it on your own data' },
+    { text: 'Half the roadmap is a guess with a due date.', to: 'strategy', answer: 'Find the gap worth building' },
+    { text: 'Launch day came and went, and so did the traffic.', to: 'growth', answer: 'Launch it loud' },
+  ],
 }
 
 /** Every service stands on its own ground, and the ork changes sides between them. */
 export const SERVICE_GROUNDS = ['field', 'lichen', 'moss', 'field', 'green', 'lichen'] as const
 export const services = {
-  headline: 'What Ork AI Labs does, in the order a platform needs it.',
-  aimLabel: 'Aim:',
+  headline: 'Pick a weapon.',
   progress: (n: number, total: number) => `${n} of ${total}`,
   progressLabel: (n: number, total: number, name: string) => `Service ${n} of ${total}: ${name}`,
   items: [
     {
       id: 'strategy',
-      name: 'Product strategy and architecture',
+      name: 'Find the gap worth building',
+      tag: 'AI strategy and product gaps',
       description:
-        'Set product strategy and the roadmap, design the platform architecture, and drive products from idea to launch.',
-      aim: 'The first release is small, and other teams can extend its architecture without a rewrite.',
+        'Your customers keep asking for something nobody has put on the roadmap. Ork digs it out of the support queue, works out what it’s worth and draws the plan.',
+      gets: ['Product gaps, ranked by what they’re worth', 'An architecture your engineers won’t curse later', 'A short list of what to stop doing'],
+      stat: { text: '37% of companies say AI has added to profit. Last year it was about the same.', source: 'McKinsey, 2026', url: 'https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai' },
+      act: 'Find my gap',
     },
     {
       id: 'prototyping',
-      name: 'Emerging technology prototyping',
+      name: 'Prove it on your own data',
+      tag: 'AI R&D and prototypes',
       description:
-        'Research and prototype emerging AI technologies, such as AI agents and new models, and lead the adoption of those that fit.',
-      aim: 'Models and agent tools are tested in a working prototype, on real data, before anyone commits to them.',
+        'Every demo works on clean data. Ork builds on yours, typos and all, so you see what breaks before you pay for the big version.',
+      gets: ['Working agents and R&D prototypes', 'New models fought against the one you run today', 'A straight answer: ship it, fix it or kill it'],
+      stat: { text: 'Only 28% of AI projects in IT operations fully met their ROI target.', source: 'Gartner, 2026', url: 'https://www.gartner.com/en/newsroom/press-releases/2026-04-07-gartner-says-artificial-intelligence-projects-in-infrastructure-and-operations-stall-ahead-of-meaningful-roi-returns' },
+      act: 'Test my idea',
     },
     {
       id: 'build',
-      name: 'Build',
-      description: 'Design and build AI tools, prototypes, data systems and automated workflows.',
-      aim: 'Every automated workflow logs what it did, so engineers can check its work.',
+      name: 'Ship it',
+      tag: 'Agents, automation and LLM costs',
+      description:
+        'The last 10 percent is where AI products go to die. Ork gets in the code with your engineers and swings until it’s live. Then it goes after the LLM bill.',
+      gets: ['Agents, automations and AI features in production', 'Your LLM bill split by feature, then cut, with quality tested before and after', 'A log of every run, so your engineers can check Ork’s work'],
+      stat: { text: 'Anthropic’s own list prices: up to 90% off repeated input, 50% off batch jobs.', source: 'Anthropic docs', url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching' },
+      act: 'Get mine shipped',
     },
     {
       id: 'developer-relations',
-      name: 'Developer relations',
+      name: 'Get named by ChatGPT',
+      tag: 'AI search (GEO) and developer relations',
       description:
-        'Lead developer relations: developer education, documentation, onboarding and support, and partnerships with the developers and organizations that build on the platform.',
-      aim: 'Outside developers get from the docs to a working integration without waiting on the core team.',
+        'Right now somebody is asking ChatGPT who to buy from. Ork asks it what your buyers ask, finds out why the rival wins, and rebuilds what the machines read about you.',
+      gets: ['A map of where AI names you and where it names a rival', 'Docs that people and their agents can both follow', 'Tutorials and a community for your developers'],
+      stat: { text: 'When an AI Overview shows up, clicks to websites drop 38%.', source: 'Search Engine Journal, 2026', url: 'https://www.searchenginejournal.com/ai-overviews-cut-organic-clicks-38-field-study-finds/573145/' },
+      act: 'See what AI says about me',
     },
     {
       id: 'upskilling',
-      name: 'Upskilling',
-      description: 'Upskill teams and developers on AI workflows, tools and best practices.',
-      aim: 'After training, the team runs and changes the AI tools itself.',
+      name: 'Make your team dangerous',
+      tag: 'AI training and adoption',
+      description:
+        'You bought the licenses and everyone went back to copy and paste. Ork takes the work already on their desks, rebuilds it with them, and teaches them to smell slop before a customer does.',
+      gets: ['Hands-on training for each role', 'House rules that keep the robot voice out of your writing', 'Usage by team, so you can see who’s flying and who’s faking'],
+      stat: { text: 'Only 36% of workers feel properly trained to use AI.', source: 'BCG, 11,749 workers, 2026', url: 'https://web-assets.bcg.com/e7/c7/00d913744cccb1e4f65bbf54fe86/ai-at-work-slideshow-june-2026.pdf' },
+      act: 'Train my team',
     },
     {
       id: 'growth',
-      name: 'Growth and go-to-market',
-      description: 'Define and run growth and go-to-market strategy and tactics for the platform.',
-      aim: 'Growth is measured in integrations shipped and active builders each month.',
+      name: 'Launch it loud',
+      tag: 'Go-to-market and growth',
+      description:
+        'A quiet launch is an expensive secret. Ork works out who needs to hear about yours, gets partners shouting too, and counts the people who come back.',
+      gets: ['A go-to-market plan you can start on Monday', 'Launches and developer campaigns, with partners on board', 'A scoreboard of active users, because signups lie'],
+      stat: { text: 'From the founder’s time at Flow: its hackathons pulled in 15,000+ developers in 2023.', source: 'Flow', url: 'https://flow.com/post/celebrating-the-winners-of-the-flow-to-the-future-hackathon' },
+      act: 'Plan my launch',
     },
+  ],
+}
+
+export const steps = {
+  headline: 'Start with the one that hurts.',
+  items: [
+    { name: 'Point', text: 'Tell Ork the one problem that hurts most.' },
+    { name: 'Hit', text: 'Ork goes at that one thing: your data, your code or your team’s week.' },
+    { name: 'Decide', text: 'You get a working answer to poke, break and judge. Then you say whether Ork stays.' },
   ],
 }
 
@@ -99,56 +146,55 @@ export const work: {
   intro: string
   items: { name: string; text: string; pattern: Pattern; sources: { label: string; url: string }[] }[]
 } = {
-  headline: 'Ali’s work before Ork AI Labs',
-  intro:
-    'Ork AI Labs was formed in 2026. Its owner, Ali Serag El-Din, did the work below before then.',
+  headline: 'This ork has seen bigger fights.',
+  intro: 'Enterprise software, consumer scale, AI under pressure. Founder Ali Serag El-Din did all of this before opening Ork AI Labs in 2026.',
   items: [
     {
-      name: 'Flow',
-      text: 'Developer Relations Lead for the Flow blockchain at Flow Foundation, responsible for documentation, developer tools, education and hackathons.',
+      name: 'Forged at SAP',
+      text: 'Ali worked on the predictive AI inside SAP Analytics Cloud and built the demos shown to enterprise names like Red Bull. SAP counts 99 of the world’s 100 largest companies as customers.',
       pattern: 'streams',
-      sources: [],
+      sources: [{ label: 'SAP fact sheet', url: 'https://www.sap.com/about/company/corporate-factsheet.html' }],
     },
     {
-      name: 'WeShield',
-      text: 'Technical architect of WeShield (formerly Hate Shield), an AI system that detects online hate speech and disinformation.',
-      pattern: 'shield',
-      sources: [],
-    },
-    {
-      name: 'CovidImpact',
-      text: 'Founded CovidImpact, an AI platform that matched small businesses with COVID-19 relief programs. IBM’s 2020 Call for Code named it one of three top solutions in its COVID-19 track, and UNESCO named it a category winner in its CodeTheCurve hackathon.',
-      pattern: 'pairs',
+      name: '40M+ accounts on Flow',
+      text: 'The NBA, NFL, Disney and Ticketmaster all launched on Flow, and NBA Top Shot passed $1B in sales there. Ali led developer relations for the network.',
+      pattern: 'tables',
       sources: [
-        {
-          label: 'Source: Call for Code',
-          url: 'https://www.callforcode.org/call-for-code-announces-top-three-covid-19-solutions-headed-to-development-pipeline-at-ibm-think',
-        },
-        {
-          label: 'Source: IBM post on CodeTheCurve',
-          url: 'https://community.ibm.com/community/user/ibmz-and-linuxone/blogs/melissa-sassi1/2020/05/01/codethecurve-winners-announced',
-        },
+        { label: 'Flow, 2026', url: 'https://www.globenewswire.com/news-release/2026/02/05/3232929/0/en/flow-network-surpasses-40-million-users-and-950-million-transactions-on-flow-blockchain-demonstrating-unmatched-consumer-adoption-and-network-resilience.html' },
+        { label: 'Top Shot at $1B', url: 'https://frontofficesports.com/nba-top-shot-reaches-1b-in-sales-amid-nft-market-downturn' },
       ],
     },
     {
-      name: 'Hackathons',
-      text: 'Judge or mentor at developer hackathons, including three in 2025: ETHDenver, Protocol Labs’ PL Genesis and ETHGlobal’s Agentic Ethereum.',
-      pattern: 'tables',
+      name: 'Top 3 at IBM',
+      text: 'CovidImpact was AI built to unlock $3B in relief for small businesses, founded by Ali in the first weeks of the pandemic. IBM’s Call for Code named it a top-three COVID-19 solution in May 2020. It won its category at UNESCO’s CodeTheCurve.',
+      pattern: 'pairs',
+      sources: [
+        { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },
+        { label: 'TechRepublic', url: 'https://www.techrepublic.com/article/ibm-highlights-three-call-for-code-global-challenge-responses-to-fight-covid-19/' },
+        { label: 'The Next Web', url: 'https://thenextweb.com/neural/2020/05/07/ibms-call-for-code-showcases-promising-solutions-for-common-pandemic-problems/' },
+        { label: 'Call for Code', url: 'https://www.callforcode.org/call-for-code-announces-top-three-covid-19-solutions-headed-to-development-pipeline-at-ibm-think' },
+        { label: 'UNESCO', url: 'https://www.unesco.org/en/articles/winners-codethecurve-global-hackathon-find-innovative-solutions-covid-19-crisis' },
+      ],
+    },
+    {
+      name: 'Trained to spot hate',
+      text: 'Hate speech hides in slang, jokes and code words. WeShield (formerly Hate Shield) is AI built to catch it, and disinformation too. Ali was its technical architect.',
+      pattern: 'shield',
       sources: [],
     },
   ],
 }
 
 export const about = {
-  headline: 'Ali Serag El-Din',
+  headline: 'Who holds the leash.',
   paragraphs: [
-    'Ali Serag El-Din is a software engineer and product builder. He was Developer Relations Lead for the Flow blockchain, founded CovidImpact and was technical architect of WeShield.',
-    'He owns and manages Ork AI Labs LLC, a Texas company that builds AI and blockchain software platforms and the developer communities around them.',
+    'Ali Serag El-Din owns and manages Ork AI Labs LLC, a Texas company. The fights above are his. The ork just does the shouting.',
   ],
+  link: { label: 'More about Ali', url: 'https://www.aliserag.com' },
 }
 
-export const contact = { headline: 'Contact', line: 'General inquiries:' }
+export const contact = { headline: 'What’s stuck?', line: 'Ork reads slowly. Two lines will do.' }
 
 export const footer = '© 2026 Ork AI Labs LLC, a Texas limited liability company. Cedar Park, Texas.'
 
-export const notFound = { line: 'No orks here. This page does not exist.', link: 'Go to the Ork AI Labs home page' }
+export const notFound = { line: 'No page here. Ork may have sat on it.', link: 'Go to the Ork AI Labs home page' }

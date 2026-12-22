@@ -48,8 +48,26 @@
 @media (prefers-reduced-motion: reduce) { .net-live .net > * { transition: none; } }
 .net text { font: 400 13px var(--font-body); fill: var(--ink); stroke: var(--ground); stroke-width: 8px; paint-order: stroke; }
 @media (max-width: 1023px) { .net-live .net svg text { opacity: 0; } }
-.net-grab, .net-grab * { cursor: grab; }
-.net-held, .net-held * { cursor: grabbing; user-select: none; }
+.net-held, .net-held * { user-select: none; }
+
+/* His hand is the cursor: it points, lights up over anything that can be pressed, and makes a fist to drag. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --point: url('/cursor/point.png') 1 2, auto;
+    --press: url('/cursor/link.png') 7 8, pointer;
+    --fist: url('/cursor/grab.png') 18 16, grabbing;
+  }
+  @supports (cursor: image-set(url('/a.png') 1x) 1 1, auto) {
+    :root {
+      --point: image-set(url('/cursor/point.png') 1x, url('/cursor/point@2x.png') 2x) 1 2, auto;
+      --press: image-set(url('/cursor/link.png') 1x, url('/cursor/link@2x.png') 2x) 7 8, pointer;
+      --fist: image-set(url('/cursor/grab.png') 1x, url('/cursor/grab@2x.png') 2x) 18 16, grabbing;
+    }
+  }
+  html, body, body * { cursor: var(--point); }
+  a, a *, .net-grab, .net-grab * { cursor: var(--press); }
+  .net-held, .net-held * { cursor: var(--fist); }
+}
 
 .net > svg { pointer-events: none; }
 
@@ -101,21 +119,21 @@ nav[data-ink] { transition: opacity 180ms; }
 .wrap { width: min(100% - 2.5rem, var(--wide)); margin-inline: auto; }
 
 .hero-title, .section-title, .name { font-weight: 800; font-variation-settings: 'wdth' 82, 'opsz' 96; }
-.hero-title { font-size: clamp(2.75rem, 1.3rem + 4.9vw, 6.5rem); line-height: 0.95; letter-spacing: -0.005em; }
+.hero-title { font-size: clamp(3.5rem, 1.6rem + 6.1vw, 8.25rem); line-height: 0.92; letter-spacing: -0.005em; }
 .hero-title .line { display: block; white-space: nowrap; }
 .section-title { font-size: clamp(2.375rem, 1.5rem + 3vw, 4rem); line-height: 1; letter-spacing: -0.005em; }
 .name { font-size: clamp(2.375rem, 1.2rem + 3.1vw, 4.75rem); line-height: 1; letter-spacing: -0.005em; }
 .big-name { font-size: clamp(3rem, 1.5rem + 3.9vw, 5.25rem); }
 .lead { font-size: clamp(1.125rem, 1rem + 0.4vw, 1.375rem); line-height: 1.45; }
-@media (min-width: 640px) and (max-width: 1023px) { .hero-title { font-size: 5rem; } .name { font-size: 3.75rem; } }
+@media (min-width: 640px) and (max-width: 1023px) { .hero-title { font-size: 6.5rem; } .name { font-size: 3.75rem; } }
 .build-name { font-size: clamp(4.5rem, 2rem + 8.4vw, 9rem); line-height: 0.85; }
 /* Build is a poster: the word fills the screen and he stands in front of it. */
 @media (min-width: 1024px) {
   #build .service-words { z-index: auto; }
   #build .service-words p { position: relative; z-index: 2; }
-  .name.build-name { position: relative; z-index: 0; font-size: min(24vw, 46svh, 30rem); line-height: 0.8; margin-left: -0.03em; white-space: nowrap; }
+  .name.build-name { position: relative; z-index: 0; font-size: min(17.5vw, 40svh, 24rem); line-height: 0.8; margin-left: -0.03em; white-space: nowrap; }
 }
-@media (min-width: 1600px) { .hero-title { font-size: 7.25rem; } .section-title { font-size: 4.5rem; } .big-name { font-size: 5.75rem; } .name { font-size: 5.25rem; } }
+@media (min-width: 1600px) { .hero-title { font-size: 9rem; } .section-title { font-size: 4.5rem; } .big-name { font-size: 5.75rem; } .name { font-size: 5.25rem; } }
 
 /* The giant is sized to the screen, so his mouth and the address are seen together. */
 :root { --giant: 52rem; }
@@ -140,4 +158,24 @@ nav[data-ink] { transition: opacity 180ms; }
 @keyframes skull { 0%, 100% { transform: none; } 42%, 62% { transform: translateY(-9px); } 74% { transform: translateY(4px); } }
 
 /* Scales with the giant, so it always clears his tusks. */
-@media (min-width: 1024px) { .section-title.mouth-title { font-size: calc(var(--giant) * 0.066); } }
+@media (min-width: 1024px) { .section-title.mouth-title { font-size: calc(var(--giant) * 0.052); } }
+
+/* Pains: big, quick to scan, each one a way down to its answer. */
+.pains a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1em 1.5em; padding: 0.42em 0; border-top: 1px solid var(--color-lichen); font: 800 clamp(1.5rem, 0.9rem + 2.2vw, 3rem)/1.08 var(--font-display); font-variation-settings: 'wdth' 82, 'opsz' 96; transition: color 150ms, padding-left 220ms cubic-bezier(0.2, 0.8, 0.3, 1); }
+.pains .answer { font: 600 1.0625rem/1.3 var(--font-body); color: var(--color-ork-green); }
+.pains .answer::before { content: ''; display: inline-block; width: 0.75em; height: 0.65em; margin-right: 0.6em; background: currentColor; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.pains a:is(:hover, :focus-visible) .answer { color: var(--color-cobalt); }
+@media (max-width: 767px) { .pains a { flex-direction: column; } }
+.pains li:last-child a { border-bottom: 1px solid var(--color-lichen); }
+.pains a:is(:hover, :focus-visible) { color: var(--color-cobalt); padding-left: 0.5em; }
+.gets li { position: relative; padding-left: 1.6rem; }
+.gets li::before { content: ''; position: absolute; left: 0; top: 0.42em; width: 0.75em; height: 0.65em; background: var(--thread); clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+.button { display: inline-block; padding: 0.85em 1.4em 0.8em; background: var(--ink); color: var(--ground); font: 800 1.1875rem/1 var(--font-display); clip-path: polygon(0.5em 0, 100% 0, 100% calc(100% - 0.5em), calc(100% - 0.5em) 100%, 0 100%, 0 0.5em); transition: background 150ms, transform 150ms; }
+.button:is(:hover, :focus-visible) { background: #b9f3dc; color: var(--color-moss); }
+[data-ground='field'] .button:is(:hover, :focus-visible) { background: var(--color-cobalt); color: var(--color-fieldstone); }
+.button:active { transform: translateY(2px) scale(0.98); }
+@media (prefers-reduced-motion: reduce) { .pains a, .button { transition: none; } }
+#build .tag { margin-top: 2.4rem; }
+@media (max-width: 1023px) { #build .tag { margin-top: 1.4rem; } }
+.button.small { font-size: 1.0625rem; padding: 0.75em 1.15em 0.7em; }
+[data-ground='lichen'] .button:is(:hover, :focus-visible) { background: var(--color-cobalt); color: var(--color-fieldstone); }

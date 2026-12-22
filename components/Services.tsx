@@ -1,4 +1,4 @@
-import { SERVICE_GROUNDS, diagram, services } from '@/content/site'
+import { SERVICE_GROUNDS, diagram, mail, pains, services } from '@/content/site'
 import { Network } from './Network'
 import { Progress } from './Progress'
 import { Teeth } from './Teeth'
@@ -8,6 +8,12 @@ export function Services() {
   return (
     <section aria-labelledby="services-title">
       <div data-ground="field" className="pt-20 pb-2 lg:pt-28">
+        <div className="wrap over mb-24 lg:mb-36">
+          <h2 className="section-title">{pains.headline}</h2>
+          <ul className="pains mt-8 lg:mt-12">
+            {pains.items.map((p) => <li key={p.text}><a href={`#${p.to}`} className="plain"><span>{p.text}</span> <span className="answer">{p.answer}</span></a></li>)}
+          </ul>
+        </div>
         <div className="wrap over"><h2 id="services-title" className="section-title max-w-[20ch]">{services.headline}</h2></div>
       </div>
       <div className="relative">
@@ -18,8 +24,11 @@ export function Services() {
               <Network shape="service" state={i + 1} className={`service-still mx-auto mb-8 aspect-square service-phone max-w-[640px] lg:col-span-7 lg:row-start-1 lg:hidden ${i % 2 ? 'lg:col-start-1' : 'lg:col-start-6'}`} label={diagram.descriptions[i + 1]} />
               <div className={`service-words over lg:col-span-5 lg:row-start-1 ${i % 2 ? 'lg:col-start-8 min-[1024px]:max-[1500px]:pr-12' : 'lg:col-start-1'}`}>
                 <h3 className={`name ${s.id === 'build' ? 'build-name' : ''}`}>{s.name}</h3>
+                <p className="tag mt-4 font-semibold text-[var(--quiet)]">{s.tag}</p>
                 <p className="mt-5 lead">{s.description}</p>
-                <p className="mt-5 "><strong className="font-semibold">{services.aimLabel}</strong> {s.aim}</p>
+                <ul className="gets mt-5 space-y-1.5">{s.gets.map((g) => <li key={g}>{g}</li>)}</ul>
+                <p className="stat mt-6 text-[0.9375rem] text-[var(--quiet)]">{s.stat.text} <a href={s.stat.url}>{s.stat.source}</a></p>
+                <p className="mt-7"><a href={mail(s.act)} className="plain button small">{s.act}</a></p>
               </div>
             </div>
           </article>

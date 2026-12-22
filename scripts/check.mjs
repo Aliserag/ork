@@ -25,8 +25,9 @@ await Promise.all([
   // The contact address itself is exempt.
   test('no banned words', async (page) => {
     const text = await page.evaluate(() => { document.querySelectorAll('script, a[href^="mailto:"]').forEach((s) => s.remove()); return document.body.textContent + ' ' + document.title + [...document.querySelectorAll('[aria-label]')].map((e) => ' ' + e.ariaLabel) })
-    const loose = ['consulting', 'head of', 'chief', 'founder and ceo', 'pricing', 'rate card', 'booking', 'schedule', 'client portal', 'new clients', 'accepting', 'years of experience', 'what we built', '$', '[verify', '—', '–', 'email ork ai labs']
-    const words = ['ceo', 'price', 'book', 'we', 'our', 'your', ...(process.env.BANNED?.split(',') ?? [])]
+    // Words that read as slop. Pass anything else to avoid through BANNED.
+    const loose = ['—', '–', '[verify', 'transformation', 'unlock the', 'leverage', 'seamless', 'cutting-edge', 'empower', 'end-to-end', 'solutions that', 'world-class']
+    const words = ['we', 'our', ...(process.env.BANNED?.split(',') ?? [])]
     return [...loose.filter((w) => text.toLowerCase().includes(w)), ...words.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text))].join(', ')
   }),
   ...[320, 360, 768, 1280, 1920].map((width) => test(`no sideways scroll at ${width}`, async (page) => {
@@ -84,14 +85,14 @@ await Promise.all([
     const seen = new Set()
     for (let i = 0; i < total; i++) {
       await page.keyboard.press('Tab')
-      const at = await page.evaluate(() => { const e = document.activeElement; return [e.getAttribute('href') + e.textContent, getComputedStyle(e).outlineWidth] })
+      const at = await page.evaluate(() => { const e = document.activeElement; return [[...document.querySelectorAll('a')].indexOf(e) + ' ' + e.textContent, getComputedStyle(e).outlineWidth] })
       if (at[1] !== '2px') return `no ring on ${at[0]}`
       seen.add(at[0])
     }
     return seen.size !== total && `${seen.size} of ${total}`
   }),
   ...[1440, 390].map((width) => test(`contact address is on top of the network at ${width}`, async (page) => {
-    const mail = page.locator('a[href^="mailto:"]')
+    const mail = page.locator('#contact a')
     await mail.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
     await page.waitForTimeout(500)
     const clip = await mail.boundingBox()

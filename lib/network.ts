@@ -100,8 +100,6 @@ function hero(f: Formation, w: number, h: number) {
       Object.assign(c, { x: o.x + Math.cos(turn) * d, y: o.y + Math.sin(turn) * d, p: from, tone: step > 1 ? 1 : 0, r: step === 4 || ((!roomy || left > 0.35) && step === 2) ? 6 : 2.4 + rnd(i, 2), w: step < 2 ? 3 : 1.5 })
     }
   }
-  f.labels.push({ i: 0, key: 'platform', up: true, ext: 196, intro: true })
-  f.labels.push({ i: 3, key: 'team', up: false, ext: 12, intro: true })
   fit(f, w, h)
 }
 
