@@ -145,20 +145,35 @@ export type Pattern = 'streams' | 'shield' | 'pairs' | 'tables'
 export const work: {
   headline: string
   intro: string
-  items: { name: string; text: string; pattern: Pattern; sources: { label: string; url: string }[] }[]
+  items: { name: string; text: string; stats?: { n: string; t: string }[]; pattern: Pattern; sources: { label: string; url: string }[] }[]
 } = {
   headline: 'This ork has seen bigger fights.',
   intro: 'Founder Ali Serag El-Din’s record, from before he opened Ork AI Labs in 2026.',
   items: [
     {
       name: 'Forged at SAP',
-      text: 'Ali worked on the predictive AI inside SAP Analytics Cloud and built the demos shown to enterprise names like Red Bull. SAP counts 99 of the world’s 100 largest companies as customers.',
+      text: 'Ali worked on the machine learning inside SAP Analytics Cloud, the platform Microsoft, BMW and Porsche use, and built demos for enterprise names like Red Bull. SAP’s customers report:',
+      stats: [
+        { n: '25 to 5', t: 'days to forecast sales, Graphic Packaging' },
+        { n: '90%', t: 'less time on reports, Comfama' },
+        { n: '3,000', t: 'people using it at Porsche' },
+      ],
       pattern: 'streams',
-      sources: [{ label: 'SAP fact sheet', url: 'https://www.sap.com/about/company/corporate-factsheet.html' }],
+      sources: [
+        { label: 'Graphic Packaging', url: 'https://blogs.sap.com/2019/06/04/drastically-reduce-sales-forecasting-time-by-over-5x-using-sap-analytics-cloud/' },
+        { label: 'Comfama', url: 'https://www.sap.com/asset/dynamic/2023/11/fe211623-9b7e-0010-bca6-c68f7e60039b.html' },
+        { label: 'Porsche', url: 'https://news.sap.com/romania/2022/05/porsche-accelereaza-eficienta-cu-ajutorul-sap/' },
+        { label: 'Microsoft and BMW', url: 'https://news.sap.com/2025/12/sap-a-leader-gartner-magic-quadrant-financial-planning-software/' },
+      ],
     },
     {
-      name: '40M+ accounts on Flow',
-      text: 'The NBA, NFL, Disney and Ticketmaster all launched on Flow, and NBA Top Shot passed $1B in sales there. Ali led developer relations for the network, which meant teaching developers new tech and getting them to build with it.',
+      name: 'Loud at Flow',
+      text: 'The NBA, NFL, Disney and Ticketmaster all launched on Flow. Ali led developer relations for the network, which meant teaching developers new tech and getting them to build with it.',
+      stats: [
+        { n: '40M+', t: 'accounts on the network' },
+        { n: '950M', t: 'transactions by early 2026' },
+        { n: '$1B+', t: 'in NBA Top Shot sales' },
+      ],
       pattern: 'tables',
       sources: [
         { label: 'Flow, 2026', url: 'https://www.globenewswire.com/news-release/2026/02/05/3232929/0/en/flow-network-surpasses-40-million-users-and-950-million-transactions-on-flow-blockchain-demonstrating-unmatched-consumer-adoption-and-network-resilience.html' },

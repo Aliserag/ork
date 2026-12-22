@@ -202,3 +202,7 @@ nav[data-ink] { transition: opacity 180ms; }
 @keyframes waaagh-shake { 50% { translate: 7px -5px; } 100% { translate: -6px 5px; } }
 @keyframes waaagh-out { to { opacity: 0; scale: 1.5; } }
 @media (max-width: 767px) { .waaagh > div { top: 8vh; } }
+
+/* Numbers the proof stands on. */
+.stats dd { margin: 0; font: 800 clamp(1.75rem, 1.1rem + 1.7vw, 2.75rem)/1 var(--font-display); font-variation-settings: 'wdth' 82, 'opsz' 96; white-space: nowrap; }
+.stats dt { margin-top: 0.45rem; font-size: 0.9375rem; line-height: 1.35; color: var(--quiet); }

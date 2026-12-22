@@ -60,7 +60,7 @@ export default function Page() {
           const across = item.pattern === 'streams'
           const flip = i % 2 === 1
           return (
-            <article key={item.name} data-ground={grounds[i]} className={`lg:min-h-[92vh] ${across ? 'lg:flex lg:items-end' : 'grid items-center gap-y-8 lg:grid-cols-12'}`}>
+            <article key={item.name} data-ground={grounds[i]} className={`${across ? 'lg:min-h-[max(118vh,64rem)]' : 'lg:min-h-[92vh]'} ${across ? 'lg:flex lg:items-end' : 'grid items-center gap-y-8 lg:grid-cols-12'}`}>
               {i > 0 && <Teeth n={i + 1} />}
               <Network shape={item.pattern} w={across ? 1440 : 760} h={across ? 800 : 700}
                 className={across ? 'h-[24rem] w-full lg:absolute lg:inset-0 lg:h-full' : `mt-12 h-[25rem] w-full lg:col-span-7 lg:mt-0 lg:h-[88vh] ${flip ? 'lg:order-2' : ''}`} />
@@ -68,6 +68,11 @@ export default function Page() {
                 <div className={across ? 'lg:ml-auto lg:w-[40%] lg:*:pointer-events-auto' : ''}>
                   <h3 className="section-title big-name">{item.name}</h3>
                   <p className="lead mt-5 max-w-[27.5rem]">{item.text}</p>
+                  {item.stats && (
+                    <dl className="stats mt-7 grid max-w-[30rem] grid-cols-3 gap-x-5">
+                      {item.stats.map((x) => <div key={x.n} className="flex flex-col-reverse justify-end"><dt>{x.t}</dt><dd>{x.n}</dd></div>)}
+                    </dl>
+                  )}
                   {item.sources.length > 0 && (
                     <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
                       {item.sources.map((s) => <li key={s.url}><a href={s.url}>{s.label}</a></li>)}

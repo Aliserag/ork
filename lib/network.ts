@@ -203,9 +203,9 @@ function streams(f: Formation, w: number, h: number) {
     const k = Math.floor(i / LANES)
     const t = k / (per - 1)
     const neck = 0.16 + 0.84 * Math.pow(Math.abs(t - 0.46) / 0.54, 1.5)
-    const mid = wide ? 0.56 - 0.3 * t : 0.5
+    const mid = wide ? 0.44 - 0.25 * t : 0.5
     c.x = w * (-0.03 + t * 1.06)
-    c.y = h * mid + lane * h * (wide ? 0.8 - 0.3 * t : 0.86) * neck + Math.sin(t * TAU * 0.9 + 0.5) * h * 0.07
+    c.y = h * mid + lane * h * (wide ? 0.66 - 0.28 * t : 0.86) * neck + Math.sin(t * TAU * 0.9 + 0.5) * h * 0.07
     c.r = 1.7 + rnd(i) * 1.8 + (rnd(i, 3) > 0.9 ? 4 : 0)
     c.p = k ? i - LANES : -1
     c.tone = 1
