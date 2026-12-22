@@ -191,10 +191,12 @@ export const about = {
   paragraphs: [
     'Ali Serag El-Din owns and manages Ork AI Labs LLC, a Texas company. He was in every fight above. The ork just does the shouting.',
   ],
-  link: { label: 'More about Ali', url: 'https://www.aliserag.com' },
 }
 
 export const contact = { headline: 'What’s stuck?', line: 'Two lines will do: what’s broken and what it costs you.' }
+
+/** What he yells when somebody keeps poking the same spot. */
+export const shout = 'WAAAAGH!'
 
 export const footer = '© 2026 Ork AI Labs LLC, a Texas limited liability company. Cedar Park, Texas.'
 

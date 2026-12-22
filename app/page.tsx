@@ -86,7 +86,6 @@ export default function Page() {
           <div className="over lg:col-span-6">
             <h2 id="about-title" className="section-title big-name">{about.headline}</h2>
             {about.paragraphs.map((p) => <p key={p} className="lead mt-6">{p}</p>)}
-            <p className="mt-4"><a href={about.link.url}>{about.link.label}</a></p>
           </div>
           <Network shape="rings" className="aspect-square w-full lg:col-span-6 lg:-mx-[4%] lg:w-[108%]" />
         </div>

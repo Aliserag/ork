@@ -80,6 +80,15 @@ await Promise.all([
     await page.mouse.up()
     return (await page.evaluate(() => document.documentElement.classList.contains('net-held'))) && 'still held'
   }),
+  test('five quick clicks in one spot make him yell, four do not', async (page) => {
+    await page.waitForTimeout(1500)
+    for (let i = 0; i < 4; i++) await page.mouse.click(640 + i * 3, 700)
+    if (await page.locator('.waaagh').count()) return 'too early'
+    await page.mouse.click(646, 702)
+    if (!(await page.locator('.waaagh').count())) return 'silent'
+    await page.waitForTimeout(2300)
+    return (await page.locator('.waaagh').count()) > 0 && 'never leaves'
+  }),
   test('keyboard reaches every link with a visible ring', async (page) => {
     const total = await page.locator('a').count()
     const seen = new Set()

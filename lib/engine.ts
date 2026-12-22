@@ -1236,6 +1236,17 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   const on = { signal: off.signal, passive: true }
   addEventListener('scroll', stir, on)
   addEventListener('ork-art', wake, on)
+  // Provoked past his limit: the whole page takes the blow.
+  addEventListener('waaagh', (e) => {
+    if (!form) return
+    const { x: px, y: py } = (e as CustomEvent<{ x: number; y: number }>).detail
+    mood.flash = 1; anger = 1; burst = Math.max(burst, 1.1); squash = 1
+    impact(26, 0.09)
+    crack(px, py, 3.4)
+    wave(px, py, 3)
+    if (pose) act(); else if (form.core) { bite = -1; jaw = 1; if (shape === 'mark') lunge = 0; else bite = 0.1 }
+    stir()
+  }, on)
   addEventListener('resize', resize, on)
   if (!still.matches) {
     addEventListener('pointermove', move, on)
