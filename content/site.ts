@@ -20,7 +20,7 @@ export const header = { skip: 'Skip to content', contact: cta }
 export const hero = {
   headline: 'Less slop. More muscle.',
   paragraph:
-    'Ork AI Labs finishes the AI product you’re stuck on, cuts the LLM bill and trains your team to use the stuff. Then it goes to work on getting ChatGPT to say your name.',
+    'Ork AI Labs finishes the AI product you’re stuck on, goes after the LLM bill and trains your team until they’re dangerous. Next job: getting ChatGPT to say your name.',
   second: 'See what Ork does',
 }
 
@@ -69,20 +69,21 @@ export const services = {
     {
       id: 'build',
       name: 'Ship it',
-      tag: 'Agents, automation and LLM costs',
+      tag: 'AI products, agents and LLM bills',
       description:
-        'The last 10 percent is where AI products go to die. Ork gets in the code with your engineers and swings until it’s live. Then it goes after the LLM bill.',
-      gets: ['Agents, automations and AI features in production', 'Your LLM bill split by feature, then cut, with quality tested before and after', 'A log of every run, so your engineers can check Ork’s work'],
+        'The last 10 percent is where AI products go to die. Ork gets in the code with your engineers, so you can stop demoing it and start selling it. The LLM bill is next.',
+      gets: ['Agents, automations and AI features in production', 'Your LLM bill split by feature and attacked, with quality tested before and after', 'A log of every run, so your engineers can check Ork’s work'],
       stat: { text: 'Anthropic’s own list prices: up to 90% off repeated input, 50% off batch jobs.', source: 'Anthropic docs', url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching' },
       act: 'Get mine shipped',
+      also: 'Cut my LLM bill',
     },
     {
       id: 'developer-relations',
       name: 'Get named by ChatGPT',
       tag: 'AI search (GEO) and developer relations',
       description:
-        'Right now somebody is asking ChatGPT who to buy from. Ork asks it what your buyers ask, finds out why the rival wins, and rebuilds what the machines read about you.',
-      gets: ['A map of where AI names you and where it names a rival', 'Docs that people and their agents can both follow', 'Tutorials and a community for your developers'],
+        'Right now somebody is asking ChatGPT who to buy from. Ork asks the same questions until it’s clear why your rival wins. Then the pages AI reads about you get rewritten.',
+      gets: ['A map of where AI names you and where it names a rival', 'Docs that people and their agents can both follow', 'Selling to developers? Tutorials and a community that keep them around'],
       stat: { text: 'When an AI Overview shows up, clicks to websites drop 38%.', source: 'Search Engine Journal, 2026', url: 'https://www.searchenginejournal.com/ai-overviews-cut-organic-clicks-38-field-study-finds/573145/' },
       act: 'See what AI says about me',
     },
@@ -91,8 +92,8 @@ export const services = {
       name: 'Make your team dangerous',
       tag: 'AI training and adoption',
       description:
-        'You bought the licenses and everyone went back to copy and paste. Ork takes the work already on their desks, rebuilds it with them, and teaches them to smell slop before a customer does.',
-      gets: ['Hands-on training for each role', 'House rules that keep the robot voice out of your writing', 'Usage by team, so you can see who’s flying and who’s faking'],
+        'You bought the licenses and everyone went back to copy and paste. Ork sits down beside them and does Tuesday’s work with AI, until they can smell slop before a customer does.',
+      gets: ['Hands-on training for each role', 'House rules that keep the robot voice out of your writing', 'Usage by team, so you know where to help next'],
       stat: { text: 'Only 36% of workers feel properly trained to use AI.', source: 'BCG, 11,749 workers, 2026', url: 'https://web-assets.bcg.com/e7/c7/00d913744cccb1e4f65bbf54fe86/ai-at-work-slideshow-june-2026.pdf' },
       act: 'Train my team',
     },
@@ -101,9 +102,9 @@ export const services = {
       name: 'Launch it loud',
       tag: 'Go-to-market and growth',
       description:
-        'A quiet launch is an expensive secret. Ork works out who needs to hear about yours, gets partners shouting too, and counts the people who come back.',
+        'A quiet launch is an expensive secret. Ork finds the people who need to hear yours and brings partners with big mouths.',
       gets: ['A go-to-market plan you can start on Monday', 'Launches and developer campaigns, with partners on board', 'A scoreboard of active users, because signups lie'],
-      stat: { text: 'From the founder’s time at Flow: its hackathons pulled in 15,000+ developers in 2023.', source: 'Flow', url: 'https://flow.com/post/celebrating-the-winners-of-the-flow-to-the-future-hackathon' },
+      stat: { text: 'At Flow, where the founder led developer relations, hackathons pulled in 15,000+ developers in 2023.', source: 'Flow', url: 'https://flow.com/post/celebrating-the-winners-of-the-flow-to-the-future-hackathon' },
       act: 'Plan my launch',
     },
   ],
@@ -113,8 +114,8 @@ export const steps = {
   headline: 'Start with the one that hurts.',
   items: [
     { name: 'Point', text: 'Tell Ork the one problem that hurts most.' },
-    { name: 'Hit', text: 'Ork goes at that one thing: your data, your code or your team’s week.' },
-    { name: 'Decide', text: 'You get a working answer to poke, break and judge. Then you say whether Ork stays.' },
+    { name: 'Hit', text: 'One target, one big hammer. Ork works on your data, in your code or beside your team.' },
+    { name: 'Decide', text: 'You get a build to break, a bill to compare or a team to watch work. Then you say whether Ork stays.' },
   ],
 }
 
@@ -147,7 +148,7 @@ export const work: {
   items: { name: string; text: string; pattern: Pattern; sources: { label: string; url: string }[] }[]
 } = {
   headline: 'This ork has seen bigger fights.',
-  intro: 'Enterprise software, consumer scale, AI under pressure. Founder Ali Serag El-Din did all of this before opening Ork AI Labs in 2026.',
+  intro: 'Founder Ali Serag El-Din’s record, from before he opened Ork AI Labs in 2026.',
   items: [
     {
       name: 'Forged at SAP',
@@ -157,7 +158,7 @@ export const work: {
     },
     {
       name: '40M+ accounts on Flow',
-      text: 'The NBA, NFL, Disney and Ticketmaster all launched on Flow, and NBA Top Shot passed $1B in sales there. Ali led developer relations for the network.',
+      text: 'The NBA, NFL, Disney and Ticketmaster all launched on Flow, and NBA Top Shot passed $1B in sales there. Ali led developer relations for the network, which meant teaching developers new tech and getting them to build with it.',
       pattern: 'tables',
       sources: [
         { label: 'Flow, 2026', url: 'https://www.globenewswire.com/news-release/2026/02/05/3232929/0/en/flow-network-surpasses-40-million-users-and-950-million-transactions-on-flow-blockchain-demonstrating-unmatched-consumer-adoption-and-network-resilience.html' },
@@ -188,12 +189,12 @@ export const work: {
 export const about = {
   headline: 'Who holds the leash.',
   paragraphs: [
-    'Ali Serag El-Din owns and manages Ork AI Labs LLC, a Texas company. The fights above are his. The ork just does the shouting.',
+    'Ali Serag El-Din owns and manages Ork AI Labs LLC, a Texas company. He was in every fight above. The ork just does the shouting.',
   ],
   link: { label: 'More about Ali', url: 'https://www.aliserag.com' },
 }
 
-export const contact = { headline: 'What’s stuck?', line: 'Ork reads slowly. Two lines will do.' }
+export const contact = { headline: 'What’s stuck?', line: 'Two lines will do: what’s broken and what it costs you.' }
 
 export const footer = '© 2026 Ork AI Labs LLC, a Texas limited liability company. Cedar Park, Texas.'
 

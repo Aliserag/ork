@@ -28,7 +28,10 @@ export function Services() {
                 <p className="mt-5 lead">{s.description}</p>
                 <ul className="gets mt-5 space-y-1.5">{s.gets.map((g) => <li key={g}>{g}</li>)}</ul>
                 <p className="stat mt-6 text-[0.9375rem] text-[var(--quiet)]">{s.stat.text} <a href={s.stat.url}>{s.stat.source}</a></p>
-                <p className="mt-7"><a href={mail(s.act)} className="plain button small">{s.act}</a></p>
+                <p className="mt-7 flex flex-wrap gap-3">
+                  <a href={mail(s.act)} className="plain button small">{s.act}</a>
+                  {'also' in s && s.also && <a href={mail(s.also)} className="plain button small">{s.also}</a>}
+                </p>
               </div>
             </div>
           </article>
