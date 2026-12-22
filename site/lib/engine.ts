@@ -1,5 +1,5 @@
 import { diagram } from '@/content/site'
-import { LANES, N, NUT, RINGS, SHIELD_BODY, SHIELD_EDGE, bend, build, hex, inShield, labelY, shieldBox, type Formation, type Shape } from './network'
+import { LANES, N, NUT, RINGS, RING_R, SHIELD_BODY, SHIELD_EDGE, bend, build, hex, inShield, labelY, shieldBox, type Formation, type Shape } from './network'
 import { HEAD, HEAD_C, HEAD_R } from './ork'
 import { TEETH, TEETH_H, teethShift } from './teeth'
 
@@ -9,13 +9,15 @@ type Ink = { thread: string; tones: string[]; ground: string; label: string; alp
 const F = '#eef1ec', M = '#16302a', G = '#2f6b4f', L = '#c9d3cc', I = '#5e7066'
 // tones: soft, strong, core, receded
 const INK: Record<Ground, Ink> = {
-  field: { thread: G, tones: [I, G, M, L], ground: F, label: I, alpha: 0.6 },
+  field: { thread: G, tones: [I, G, M, L], ground: F, label: M, alpha: 0.6 },
   moss: { thread: L, tones: ['#8fa698', L, F, '#3d5a50'], ground: M, label: L, alpha: 0.45 },
   green: { thread: F, tones: [L, F, F, '#5b8c74'], ground: G, label: F, alpha: 0.5 },
   lichen: { thread: G, tones: [I, G, M, '#a9b8ae'], ground: L, label: M, alpha: 0.6 },
 }
 const REACH = 130 // cursor influence, px
 const FAR = -1e5
+const FALL = 0.2 // seconds the ork takes to land
+const NOTCH = 0.209 // one ratchet step of a ring, 12 degrees
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v))
 
 export function startNetwork(canvas: HTMLCanvasElement) {
@@ -68,6 +70,11 @@ export function startNetwork(canvas: HTMLCanvasElement) {
   let raidAt = 0, swapAt = 0
   /** Hold everything still for a moment, so a hit lands. */
   const impact = (power: number, hold = 0.055) => { shake = Math.max(shake, power); if (clock > hitAt) { freeze = hold; hitAt = clock + 0.22 } }
+  let flung = -1, flungFor = 0, homing = false, squash = 0
+  let lunge = -1, burst = 0, zoom = 1, angry: number[] = [], demoAt = 0
+  let velocity = 0
+  const cutUntil = f32()
+  const shown = new Float32Array(8)
   const spin = new Float32Array(8), spinV = new Float32Array(8)
 
   const wake = () => { calm = 0; if (!raf) { last = 0; raf = requestAnimationFrame(frame) } }
@@ -78,9 +85,9 @@ export function startNetwork(canvas: HTMLCanvasElement) {
   function resize() {
     const w = root.clientWidth
     const h = innerHeight
-    if (w === W && h <= H / 1.24) return wake()
+    if (w === W && h <= H / 1.34) return wake()
     W = w
-    H = Math.ceil(h * 1.3)
+    H = Math.ceil(h * 1.4)
     dpr = Math.min(devicePixelRatio || 1, w < 700 ? 1.75 : 2)
     canvas.width = W * dpr
     canvas.height = H * dpr
@@ -112,6 +119,12 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     }
     const moved = best !== anchor
     if (moved) { press = null; ringHeld = -1 }
+    if (moved) {
+      // The shape left behind stays on the page as a still drawing, so no section is ever empty.
+      anchor?.classList.add('seen')
+      anchor?.classList.remove('on')
+      best.classList.add('on')
+    }
     anchor = best; ax = px; ay = py; bw = box.width; bh = box.height
     const next = `${anchors.indexOf(best)}:${best.dataset.state}:${Math.round(bw)}:${Math.round(bh)}`
     if (next === key) return
@@ -121,7 +134,8 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     form = build(shape, bw, bh, Number(best.dataset.state))
     light(-1)
     if (held >= 0) drop(false)
-    glow.fill(0); drawn.fill(0); spin.fill(0); spinV.fill(0)
+    glow.fill(0); drawn.fill(0); spin.fill(0); spinV.fill(0); shown.fill(0); cutUntil.fill(0)
+    flung = lunge = -1; homing = false; burst = squash = demoAt = 0; zoom = 1; angry = []
     pulses = []; queue = []; cracks = []
     const jump = first || still.matches
     const topEdge = scrollY - 40, lowEdge = scrollY + innerHeight + 40
@@ -152,7 +166,16 @@ export function startNetwork(canvas: HTMLCanvasElement) {
       x[0] = tx[0]; y[0] = ty[0] - 460; vx[0] = vy[0] = wait[0] = 0; r[0] = form.cells[0].r
       hang = form.open + 900 / s
     }
-    if (first && !still.matches) opening = 0
+    if (first && !still.matches && shape === 'hero' && scrollY < innerHeight * 0.5) {
+      // The ork drops in from above; everything else waits at the point of impact.
+      opening = 0
+      mix = 0
+      y[0] = Math.min(scrollY - r[0] * 1.6, ty[0] - 300)
+      for (let i = 1; i < N; i++) {
+        wait[i] = FALL + 0.02 + Math.hypot(tx[i] - tx[0], ty[i] - ty[0]) * 0.0006
+        x[i] = tx[0]; y[i] = ty[0]; r[i] = 0
+      }
+    }
     calm = age = clock = 0
   }
 
@@ -228,12 +251,49 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     if (shape === 'pairs') {
       form.cells.forEach((c, i) => { const d = Math.hypot(x[i] - px, y[i] - py); if (d < 150 && !c.matched) queue.push({ i, at: clock + d / 420 }) })
     }
-    if (shape === 'rings') for (let k = 0; k < 6; k++) spinV[k] += (k % 2 ? -1 : 1) * 3.2
-    if (form.core) chomp()
+    if (shape === 'rings') for (let k = 0; k < RING_R.length; k++) spinV[k] += (k % 2 ? -1 : 1) * 3.2
+    if (form.core && shape !== 'mark') chomp()
     shake = Math.max(shake, 7)
     wave(px, py, 1.5)
-    if (shape === 'mark') { vy[0] -= 620; return }
-    if (shape === 'pairs' || (form.core && Math.hypot(px - x[0], py - y[0]) < r[0] * 1.2)) return
+    if (shape === 'mark') {
+      angry = [...angry.filter((t) => clock - t < 3), clock]
+      if (lunge < 0) { lunge = 0; bite = -1 }
+      return
+    }
+    if (shape === 'streams') return sever(px)
+    if (shape === 'tables') return knockFrom(px, py)
+    if (shape === 'pairs' || shape === 'shield' || (form.core && Math.hypot(px - x[0], py - y[0]) < r[0] * 1.2)) return
+    crack(px, py)
+  }
+
+  /** Flow: cut every strand at one point; they whip apart and join again one by one. */
+  function sever(px: number) {
+    const per = N / LANES
+    for (let l = 0; l < LANES; l++) {
+      let col = 1, near = Infinity
+      for (let k = 1; k < per; k++) { const d = Math.abs(x[k * LANES + l] - px); if (d < near) { near = d; col = k } }
+      cutUntil[col * LANES + l] = clock + 0.45 + l * 0.03
+      for (let k = Math.max(0, col - 3); k < Math.min(per, col + 3); k++) {
+        const i = k * LANES + l, side = k < col ? -1 : 1, near = 1 - Math.abs(k - col + 0.5) / 4
+        vx[i] += side * 900 * near
+        vy[i] += (l - LANES / 2) * 90 * near + side * 200
+      }
+    }
+  }
+
+  const hubs = () => form!.cells.flatMap((c, i) => (c.tone === 2 && c.r > 6 ? [i] : []))
+  function knock(i: number, dx: number, dy: number) {
+    const d = Math.hypot(dx, dy) || 1
+    vx[i] = (dx / d) * 1500; vy[i] = (dy / d) * 1500
+    flung = i; flungFor = 0
+  }
+  /** Hackathons: hit the nearest table away from the click. */
+  function knockFrom(px: number, py: number) {
+    const i = hubs().sort((a, b) => Math.hypot(x[a] - px, y[a] - py) - Math.hypot(x[b] - px, y[b] - py))[0]
+    if (i !== undefined) knock(i, x[i] - px, y[i] - py)
+  }
+
+  function crack(px: number, py: number) {
     const turn = Math.random() * 6
     cracks.push({
       x: px, y: py, t: 0,
@@ -261,6 +321,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
   }
 
   function grab(i: number) {
+    flung = -1; homing = false
     held = i
     moved = 0
     gx = x[i] - mx; gy = y[i] - my
@@ -272,6 +333,12 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     if (held < 0) return
     const v = Math.hypot(vx[held], vy[held])
     if (v > 2600) { vx[held] *= 2600 / v; vy[held] *= 2600 / v }
+    if (thrown && v > 850 && form!.cells[held].r > 12) {
+      // Thrown hard enough, it flies until it hits something.
+      const k = clamp(v, 1500, 2600) / v
+      vx[held] *= k; vy[held] *= k
+      flung = held; flungFor = 0; roar = false
+    }
     if (thrown) wave(x[held], y[held], clamp(v / 1400, 0.2, 1.6))
     // A plain click on the ork gets the whole bite; a throw goes straight to the slam.
     if (roar) { roar = false; bite = moved < 6 ? 0 : 0.12 }
@@ -328,9 +395,9 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         }
       }
     } else if (shape === 'tables' && clock > swapAt && mix === 1) {
-      const hubs = cells.flatMap((c, i) => (c.tone === 2 ? [i] : []))
+      const tables = hubs()
       const away = (i: number) => Math.hypot(x[i] - tx[i], y[i] - ty[i]) > 36
-      for (const a of hubs) for (const o of hubs) {
+      for (const a of tables) for (const o of tables) {
         if (a === o || !away(a) || clock <= swapAt) continue
         const dx = x[o] - x[a], dy = y[o] - y[a], d = Math.hypot(dx, dy) || 1
         // A hub is 0.3 of its table's radius.
@@ -340,14 +407,20 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         if (o !== held) { vx[o] = (dx / d) * push * (ma / (ma + mo)) * 1.3; vy[o] = (dy / d) * push * (ma / (ma + mo)) * 1.3 }
         swap(cells[a].g!, cells[o].g!)
         swapAt = clock + 0.7
+        flung = -1
         impact(8)
         wave(x[a] + dx / 2, y[a] + dy / 2, 0.6)
       }
     } else if (shape === 'rings') {
-      for (let k = 0; k < 6; k++) {
+      for (let k = 0; k < RING_R.length; k++) {
         if (k !== ringHeld) spin[k] += spinV[k] * dt
         spinV[k] *= Math.exp(-dt * 2.2)
-        if (Math.abs(spinV[k]) < 0.004) spinV[k] = 0
+        if (Math.abs(spinV[k]) < 0.05) spinV[k] = 0
+        // Rings move in notches and stop hard.
+        const notch = Math.round(spin[k] / NOTCH) * NOTCH
+        if (Math.abs(notch - shown[k]) > NOTCH * 0.9) shake = Math.max(shake, 2.2)
+        shown[k] += (notch - shown[k]) * Math.min(1, dt * 26)
+        if (Math.abs(notch - shown[k]) < 0.0005) shown[k] = notch
       }
     }
   }
@@ -371,6 +444,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         const turn = Math.atan2(qy, qx) - Math.atan2(qy - dy, qx - dx)
         const da = Math.atan2(Math.sin(turn), Math.cos(turn))
         spin[ringHeld] += da
+        for (const n of [ringHeld - 1, ringHeld + 1]) if (n >= 0 && n < RING_R.length) spin[n] -= da * 0.5
         spinV[ringHeld] = clamp(da * 40, -8, 8)
         return
       }
@@ -378,7 +452,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
       if (k >= 0) spinV[k] = clamp(spinV[k] + ((qx * dy - qy * dx) / (q * q)) * 5, -5, 5)
     }
   }
-  const ringAt = (q: number) => { const k = Math.round((q / ((Math.min(bw, bh) / 600) * RINGS) - 88) / 33.6); return k >= 0 && k < 6 ? k : -1 }
+  const ringAt = (q: number) => { const k = Math.round((q / ((Math.min(bw, bh) / 600) * RINGS) - RING_R[0]) / 34); return k >= 0 && k < RING_R.length ? k : -1 }
 
   function step(dt: number) {
     const cells = form!.cells
@@ -392,17 +466,63 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     // The new shape hits home.
     if (!landed && mix > 0.72) {
       landed = true
+      demoAt = clock + 0.6
       shake = Math.max(shake, shape === 'mark' ? 9 : 4)
-      if (form!.core) wave(tx[0], ty[0], 0.8)
-      if (form!.core) bite = 0.06
+      if (form!.core && opening < 0) wave(tx[0], ty[0], 0.8)
+      if (form!.core && opening < 0) bite = 0.06
       if (shape === 'streams') for (let l = 0; l < LANES; l++) pulses.push({ lane: l, t: -l * 0.03 })
       if (shape === 'shield') raid(ax, ay + bh / 2, 6)
     }
 
     if (opening >= 0) {
+      const was = opening
       opening += dt
-      if (opening > 0.26 && opening - dt <= 0.26) { bite = 0.12; wave(tx[0], ty[0], 1.6) }
-      if (opening > 1.2) opening = -1
+      if (opening < FALL) {
+        const from = Math.min(scrollY - cells[0].r * 1.6, ty[0] - 300)
+        y[0] = from + (ty[0] - from) * (opening / FALL) ** 2
+        vy[0] = 0
+        jaw = 1
+      } else if (was < FALL) {
+        y[0] = ty[0]; vy[0] = 420; squash = 1
+        bite = 0.2
+        impact(14, 0.06)
+        crack(tx[0], ty[0] + cells[0].r * 1.05)
+        const title = document.querySelector('[data-swell]')
+        title?.classList.add('jolt')
+      }
+      if (opening > 1) opening = -1
+    }
+
+    // The giant's attack: rear up, lunge, let go.
+    if (lunge >= 0) {
+      const was = lunge
+      lunge += dt
+      const strike = angry.length >= 3 ? 1.05 : 0.14
+      if (lunge < strike) {
+        zoom += (0.94 - zoom) * Math.min(1, dt * 18)
+        jaw += (1 - jaw) * Math.min(1, dt * 24)
+        if (strike > 1 && lunge > 0.15) { shake = Math.max(shake, 6); burst = Math.max(burst, 0.12) }
+      } else if (lunge < strike + 0.07) { zoom = 0.94 + 0.2 * ((lunge - strike) / 0.07); jaw = Math.max(0, jaw - dt / 0.05) }
+      else if (was < strike + 0.07) {
+        zoom = 1.14; jaw = 0; anger = 1; sated = 0.9; burst = 1
+        impact(17, 0.08)
+        const s = cells[0].r / HEAD_R
+        cracks.push({ x: 0, y: 0, t: 0, lines: [], shards: [74, 126, 274, 326].map((u) => ({ x: x[0] + (u - 200) * s, y: y[0] + (330 + hang - HEAD_C) * s, vx: (u - 200) * 5, vy: -520 - u, s: 15, a: u })) })
+        if (angry.length >= 3) angry = []
+      } else {
+        zoom += (1 - zoom) * Math.min(1, dt * 9)
+        if (lunge > strike + 0.9) { lunge = -1; zoom = 1 }
+      }
+    }
+    burst = burst < 0.004 ? 0 : burst * Math.exp(-dt * 4.5)
+    squash = squash < 0.01 ? 0 : squash * Math.exp(-dt * 12)
+
+    // Each section shows its own move once, shortly after it settles.
+    if (demoAt && clock > demoAt) {
+      demoAt = 0
+      if (shape === 'rings') spinV[1] = 3
+      if (shape === 'pairs') cells.forEach((c, i) => { if (i % 23 === 5 && !c.matched) queue.push({ i, at: clock + i * 0.0015 }) })
+      if (shape === 'tables' && held < 0) knock(0, 1, 1)
     }
 
     // Jaw: open wide, hang, slam, stay clamped.
@@ -460,24 +580,45 @@ export function startNetwork(canvas: HTMLCanvasElement) {
       if (wait[i] > 0) { wait[i] -= dt; fast = 9; continue }
       let hx = tx[i], hy = ty[i]
       let grow = 1 + glow[i] * (c.r > 5 ? 0.35 : 0.9)
-      if (shape === 'rings' && i && spin[c.g!]) {
-        const cs = Math.cos(spin[c.g!]), sn = Math.sin(spin[c.g!]), ox = hx - ax - bw / 2, oy = hy - ay - bh / 2
+      if (shape === 'rings' && i && shown[c.g!]) {
+        const cs = Math.cos(shown[c.g!]), sn = Math.sin(shown[c.g!]), ox = hx - ax - bw / 2, oy = hy - ay - bh / 2
         hx = ax + bw / 2 + ox * cs - oy * sn
         hy = ay + bh / 2 + ox * sn + oy * cs
       }
-      if (shape === 'mark' && i) { const s = 1 + jaw * 0.05 * (c.g! + 1); hx = tx[0] + (hx - tx[0]) * s; hy = ty[0] + (hy - ty[0]) * s }
+      if (shape === 'mark' && i) { const s = 1 + jaw * 0.05 * (c.g! + 1) + burst * (0.55 + c.g! * 0.2); hx = tx[0] + (hx - tx[0]) * s; hy = ty[0] + (hy - ty[0]) * s }
       if (focus >= 0 && c.g === focus) grow += 0.55
+      if (i === hub) { hx += clamp((mx - hx) * 0.3, -8, 8); hy += clamp((my - hy) * 0.3, -8, 8) }
       if (hub >= 0 && c.g === cells[hub].g && i !== hub) { hx += (x[hub] - hx) * 0.16; hy += (y[hub] - hy) * 0.16; grow += 0.2 }
-      let hard = 1
-      if (opening >= 0 && i) {
-        // First move: the ork draws everything in, then lets go.
-        const d = Math.hypot(hx - tx[0], hy - ty[0])
-        if (opening < 0.24 + d * 0.0007) { hx += (tx[0] - hx) * 0.24; hy += (ty[0] - hy) * 0.24; hard = 2.4 }
-      }
       let qx = hx + pull[i * 2], qy = hy + pull[i * 2 + 1]
       if (p >= 0 && !pull[i * 2] && c.mate === undefined) { qx += (x[p] - tx[p]) * tie; qy += (y[p] - ty[p]) * tie }
       if (c.mate !== undefined && c.matched && (held === c.mate)) { qx += (x[held] - tx[held]) * 0.5; qy += (y[held] - ty[held]) * 0.5 }
 
+      if (i === flung) {
+        flungFor += dt
+        const core = i === 0 && form!.core
+        const R = core ? r[0] * 0.95 : c.r * 1.6
+        const x0 = ax + (core ? R * 0.55 : R), x1 = core ? scrollX + W - R : ax + bw - R
+        const y0 = core ? scrollY + R : ay + R, y1 = core ? scrollY + innerHeight - R : ay + bh - R
+        x[i] += vx[i] * dt; y[i] += vy[i] * dt
+        const hitX = x[i] < x0 ? -1 : x[i] > x1 ? 1 : 0
+        const hitY = y[i] < y0 ? -1 : y[i] > y1 ? 1 : 0
+        if (hitX || hitY || flungFor > 0.7) {
+          x[i] = clamp(x[i], x0, Math.max(x0, x1)); y[i] = clamp(y[i], y0, Math.max(y0, y1))
+          if (hitX || hitY) {
+            squash = core ? 1 : 0
+            impact(core ? 15 : 9, 0.06)
+            crack(x[i] + hitX * R, y[i] + hitY * R)
+            wave(x[i], y[i], 2)
+          }
+          vx[i] = vy[i] = 0
+          flung = -1
+          homing = core
+        }
+        r[i] += (c.r - r[i]) * Math.min(1, dt * 12)
+        fast = 9
+        continue
+      }
+      if (i === 0 && homing && Math.hypot(x[0] - tx[0], y[0] - ty[0]) < 14) { homing = false; bite = 0.1; wave(x[0], y[0], 1) }
       if (i === held) {
         // Heavy things lag behind the hand, and nothing stretches forever.
         let nx = mx + gx, ny = my + gy
@@ -494,8 +635,8 @@ export function startNetwork(canvas: HTMLCanvasElement) {
         // Heavy springs: quick to move, little bounce. Damping rises with time, so all of it comes to rest.
         const loose = shape === 'shield' && c.g === 2 && x[i] > ax && x[i] < ax + bw && y[i] > ay && y[i] < ay + bh
         const mass = c.r > 12 ? 0.6 : 1
-        const k = (loose ? 9 : 150 * pace[i]) * mass * hard
-        const d = (loose ? 2.6 : 15 * Math.sqrt(pace[i])) * Math.sqrt(hard) + Math.max(0, age - 1.6) * 8
+        const k = (loose ? 9 + Math.max(0, age - 1) * 70 : 150 * pace[i]) * mass
+        const d = (loose ? 2.6 : 15 * Math.sqrt(pace[i])) + Math.max(0, age - 1.6) * (loose ? 4 : 8)
         let fx = (qx - x[i]) * k - vx[i] * d
         let fy = (qy - y[i]) * k - vy[i] * d
         if (inside && held < 0 && shape !== 'rings') {
@@ -510,6 +651,11 @@ export function startNetwork(canvas: HTMLCanvasElement) {
             grow += s * 0.9
           }
         }
+        if (shape === 'rings' && i && Math.abs(x[0] - tx[0]) + Math.abs(y[0] - ty[0]) > 24) {
+          // The ork smashes through his own rings when he is pulled about.
+          const dx = x[i] - x[0], dy = y[i] - y[0], q = Math.hypot(dx, dy) || 1, out = r[0] * 1.05 + 45
+          if (q < out) { const s = (1 - q / out) * 42000; fx += (dx / q) * s; fy += (dy / q) * s }
+        }
         for (const w of waves) {
           const dx = x[i] - w.x, dy = y[i] - w.y, q = Math.hypot(dx, dy) || 1
           const gap = q - w.t * 1500
@@ -522,7 +668,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
       r[i] += (c.r * grow - r[i]) * Math.min(1, dt * 12)
       fast = Math.max(fast, Math.abs(vx[i]) + Math.abs(vy[i]), Math.abs(c.r * grow - r[i]) * 20)
     }
-    const busy = held >= 0 || ringHeld >= 0 || press || sated || anger || waves.length || cracks.length || pulses.length || queue.length || shake || bite >= 0 || opening >= 0 || spinV.some((v) => v)
+    const busy = held >= 0 || ringHeld >= 0 || press || sated || anger || waves.length || cracks.length || pulses.length || queue.length || shake || bite >= 0 || opening >= 0 || spinV.some((v) => v) || flung >= 0 || homing || lunge >= 0 || burst || squash || demoAt
       || glow.some((v) => v) || (shape === 'pairs' && cells.some((c, i) => c.matched && drawn[i] < 1))
     calm = fast < 1.5 && mix === 1 && !busy ? calm + dt : 0
   }
@@ -533,10 +679,21 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     g!.translate(x[0], y[0])
     g!.rotate(tilt)
     g!.scale(s, s)
-    const drop = hang + jaw * (shape === 'mark' ? 32 : 58) - (shape === 'mark' ? anger * 6 : 0)
-    g!.translate(-200, -HEAD_C - jaw * 9)
+    let drop = hang + jaw * (shape === 'mark' ? 32 : 58) - (shape === 'mark' ? anger * 6 : 0)
+    if (shape === 'mark') {
+      // The jaw may never rise past the address, wherever the skull is.
+      drop = Math.max(drop, form!.open - 8 + (ty[0] - y[0]) / s)
+      g!.translate(0, 120); g!.scale(zoom, zoom); g!.translate(0, -120)
+    }
+    if (squash) { g!.translate(0, 160); g!.scale(1 + squash * 0.07, 1 - squash * 0.1); g!.translate(0, -160) }
+    g!.translate(-200, -HEAD_C - jaw * 9 - (lunge >= 0 && zoom < 1 ? (1 - zoom) * 420 : 0))
     g!.miterLimit = 3
     g!.lineCap = 'butt'
+    if (shape === 'mark') {
+      // On a dark ground the outline disappears, so a pale rim holds the head together.
+      g!.strokeStyle = L
+      for (const p of head) if (p.rim) { g!.save(); if (p.part === 'jaw') g!.translate(0, drop); g!.lineWidth = p.w! + 8; g!.stroke(p.path); g!.restore() }
+    }
     for (const p of head) {
       g!.save()
       if (p.part === 'jaw') g!.translate(0, drop)
@@ -561,6 +718,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     const focus = shape === 'rings' && inside ? ringAt(Math.hypot(mx - ax - bw / 2, my - ay - bh / 2)) : -1
     const line = (i: number) => {
       const c = cells[i], p = c.p
+      if (cutUntil[i] > clock) return
       if (c.mate === undefined) { g.moveTo(x[p], y[p]); g.lineTo(x[i], y[i]); return }
       // Matched threads are drawn from one partner to the other.
       const t = drawn[i]
@@ -661,8 +819,6 @@ export function startNetwork(canvas: HTMLCanvasElement) {
       }
       g.setLineDash([])
 
-      if (form.core) drawHead(1)
-
       // Cracks where the ground was struck
       if (cracks.length) {
         g.strokeStyle = g.fillStyle = ink.tones[2]
@@ -677,20 +833,26 @@ export function startNetwork(canvas: HTMLCanvasElement) {
             g.lineTo(c.x + l[k][0] * grown, c.y + l[k][1] * grown)
             g.stroke()
           }
-          g.beginPath()
-          for (const q of c.shards) for (let k = 0; k < 3; k++) {
-            const a = q.a + k * 2.1 + (k === 1 ? 0.5 : 0), d = q.s * left
-            if (k) g.lineTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)
-            else g.moveTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)
-          }
-          g.fill()
         }
+      }
+
+      if (form.core) drawHead(1)
+      g.fillStyle = ink.tones[2]
+      for (const c of cracks) {
+        const left = Math.max(0, 1 - c.t / 0.9)
+        g.beginPath()
+        for (const q of c.shards) for (let k = 0; k < 3; k++) {
+          const a = q.a + k * 2.1 + (k === 1 ? 0.5 : 0), d = q.s * left
+          if (k) g.lineTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)
+          else g.moveTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)
+        }
+        g.fill()
       }
 
       // Labels
       g.globalAlpha = mix > 0.75 ? (mix - 0.75) * 4 : 0
       if (g.globalAlpha) {
-        const size = W >= 1600 ? 15 : 13
+        const size = W >= 1024 ? 15 : 13
         g.font = `400 ${size}px ${font}`
         g.textBaseline = 'middle'
         g.textAlign = 'center'
@@ -712,6 +874,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     raf = 0
     const dt = last ? Math.min((now - last) / 1000, 0.034) : 0.016
     last = now
+    velocity = velocity * 0.5 + ((scrollY - seen) / dt) * 0.5
     speed = Math.abs(scrollY - seen) / dt
     seen = scrollY
     const scrolled = scrollY !== lastScroll
@@ -724,7 +887,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     else if (freeze > 0) { freeze -= dt; calm = 0 }
     else { step(dt / 2); step(dt / 2) }
     const page = canvas.parentElement!.offsetHeight
-    const top = Math.round(clamp(scrollY - (H - innerHeight) / 2, 0, Math.max(0, page - H)))
+    const top = Math.round(clamp(scrollY - (H - innerHeight) * (0.5 - clamp(velocity / 9000, -0.45, 0.45)), 0, Math.max(0, page - H)))
     const jx = shake ? Math.sin(now * 0.09) * shake : 0
     const jy = shake ? Math.cos(now * 0.117) * shake : 0
     canvas.style.transform = `translate(${jx.toFixed(1)}px, ${(top + jy).toFixed(1)}px)`
@@ -732,7 +895,7 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     if (calm < 0.2) raf = requestAnimationFrame(frame)
   }
 
-  let bitten = false
+  let bitten = false, over = false, focused = false
   let seen = scrollY
   /** A press on a small cell becomes a grab only once it moves or lingers. */
   function seize() {
@@ -795,8 +958,13 @@ export function startNetwork(canvas: HTMLCanvasElement) {
   }
   const leave = () => { inside = false; mx = my = FAR; light(-1); stir() }
   const bait = (e: Event) => {
-    bitten = e.type === 'pointerenter' || e.type === 'focus'
-    if (!bitten) bite = 0.12
+    if (e.type === 'pointerenter') over = true
+    if (e.type === 'pointerleave') over = false
+    if (e.type === 'focus') focused = true
+    if (e.type === 'blur') focused = false
+    const was = bitten
+    bitten = over || focused
+    if (was && !bitten) bite = 0.12
     stir()
   }
 
@@ -827,5 +995,6 @@ export function startNetwork(canvas: HTMLCanvasElement) {
     size.disconnect()
     cancelAnimationFrame(raf)
     root.classList.remove('net-live', 'net-grab', 'net-held')
+    anchors.forEach((a) => a.classList.remove('on', 'seen'))
   }
 }

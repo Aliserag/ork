@@ -69,6 +69,7 @@ export function OrkSymbol() {
     <svg width="0" height="0" className="absolute" aria-hidden="true">
       {[0, ROAR].map((open) => (
         <g key={open} id={open ? 'ork-roar' : 'ork'}>
+          {open > 0 && HEAD.map((p, i) => p.rim && <path key={i} d={p.d} fill="none" stroke="var(--color-lichen)" strokeWidth={p.w! + 8} strokeMiterlimit="3" transform={p.part === 'jaw' ? `translate(0 ${open})` : undefined} />)}
           {HEAD.map((p, i) => (
             <path key={i} d={p.d} fill={p.fill ?? 'none'} stroke={p.stroke} strokeWidth={p.w} opacity={p.alpha} strokeMiterlimit="3"
               transform={!open ? undefined : p.part === 'jaw' ? `translate(0 ${open})` : p.part === 'mouth' ? `translate(0 240) scale(1 ${1 + open / 80}) translate(0 -240)` : undefined} />

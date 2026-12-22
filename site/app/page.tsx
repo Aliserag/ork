@@ -76,18 +76,18 @@ export default function Page() {
             <h2 id="about-title" className="section-title big-name">{about.headline}</h2>
             {about.paragraphs.map((p) => <p key={p} className="lead mt-6">{p}</p>)}
           </div>
-          <Network shape="rings" className="aspect-square w-full lg:col-span-6" />
+          <Network shape="rings" className="aspect-square w-full lg:col-span-6 lg:-mx-[4%] lg:w-[108%]" />
         </div>
       </section>
 
       <section data-ground="moss" aria-labelledby="contact-title" className="overflow-x-clip pt-24 pb-36 lg:pt-28 lg:pb-44">
         <Teeth n={6} />
-        <div className="relative left-1/2 aspect-square -ml-[24rem] w-[48rem] lg:-ml-[31rem] lg:w-[62rem]">
-          <Network shape="mark" w={992} h={992} className="absolute inset-0" />
-          <div id="contact" className="pointer-events-none absolute inset-x-[35.5%] top-[55%] bottom-[21%] z-2 flex scroll-mt-[38vh] flex-col items-center justify-center text-center *:pointer-events-auto">
+        <div className="relative left-1/2 aspect-square -ml-[24rem] w-[48rem] lg:-ml-[25rem] lg:w-[50rem]">
+          <Network shape="mark" w={800} h={800} className="absolute inset-0" />
+          <div id="contact" className="pointer-events-none absolute inset-x-[35.5%] top-[55%] bottom-[21%] z-2 flex scroll-mt-[28rem] lg:scroll-mt-[30rem] flex-col items-center justify-center text-center *:pointer-events-auto">
             <h2 id="contact-title" className="section-title">{contact.headline}</h2>
             <p className="mt-2">{contact.line}</p>
-            <p className="max-w-full font-display text-[1.125rem] font-semibold lg:text-[1.5rem]">
+            <p className="max-w-full font-display text-[1.125rem] font-semibold lg:text-[1.25rem]">
               <a href={`mailto:${CONTACT_EMAIL}`} data-bite className="break-words">{CONTACT_EMAIL}</a>
             </p>
           </div>

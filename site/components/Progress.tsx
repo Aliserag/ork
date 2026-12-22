@@ -27,7 +27,7 @@ export function Progress() {
 
   const current = Math.max(1, state)
   return (
-    <nav aria-label={services.headline}>
+    <nav aria-label={services.headline} className="absolute right-0 min-[1340px]:-right-14">
       <ol className="flex w-14 flex-col gap-1">
         {services.items.map((s, i) => {
           const on = i + 1 === current

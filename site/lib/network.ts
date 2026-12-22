@@ -72,6 +72,11 @@ function hero(f: Formation, w: number, h: number) {
   const ids = Array.from({ length: N - 4 }, (_, k) => 4 + k).filter((i) => !small || i % 5 > 1)
   // Lobes give the edge the ragged outline of a real lichen.
   const reach = (a: number) => 278 + 26 * Math.sin(a * 5 + 1) + 16 * Math.sin(a * 9 + 2.4)
+  const notes = [[300, 300 - 118], [f.cells[3].x, f.cells[3].y + 32]]
+  const crosses = (a: Cell, b: Cell) => notes.some(([lx, ly]) => {
+    for (let t = 0; t <= 1; t += 0.1) if (Math.abs(a.x + (b.x - a.x) * t - lx) < 32 && Math.abs(a.y + (b.y - a.y) * t - ly) < 11) return true
+    return false
+  })
   ids.forEach((i, k) => {
     const t = (k + 1) / ids.length
     const a = k * GOLD + (rnd(i) - 0.5) * 0.4
@@ -79,18 +84,19 @@ function hero(f: Formation, w: number, h: number) {
     const c = f.cells[i]
     polar(c, r, a)
     // Keep clear of the two labels.
-    for (const [lx, ly] of [[300, 300 - 118], [f.cells[3].x, f.cells[3].y + 25]]) {
+    for (const [lx, ly] of notes) {
       if (Math.abs(c.x - lx) < 38 && Math.abs(c.y - ly) < 15) { r += 34; polar(c, r, a) }
     }
-    let best = 0
+    let best = -1
     let score = Infinity
     for (const q of placed) {
-      if (q.r > r - 6) continue
+      if (q.r > r - 6 || crosses(f.cells[q.i], c)) continue
       const d = Math.hypot(f.cells[q.i].x - c.x, f.cells[q.i].y - c.y)
       if (d < score) { score = d; best = q.i }
     }
     // Near the head, run straight behind it. No long strays crossing the face.
-    c.p = score > 50 && r < 175 ? 0 : best
+    c.p = score > 50 && r < 175 && !crosses(f.cells[0], c) ? 0 : best
+    if (c.p < 0) { c.r = 0; return }
     c.r = 1.3 + t * 1.3 + (t > 0.72 ? rnd(i, 2) ** 2 * 6 : rnd(i, 2) * 0.9)
     c.tone = t > 0.4 ? 1 : 0
     placed.push({ i, r })
@@ -102,7 +108,6 @@ function hero(f: Formation, w: number, h: number) {
 
 /** Services: states 0 to 6. Each new node grows its own fan of cells. */
 function service(f: Formation, w: number, h: number, state: number) {
-  const small = Math.min(w, h) < 420
   const wide = state >= 6
   const early = state < 4
   const angle: number[] = []
@@ -111,19 +116,19 @@ function service(f: Formation, w: number, h: number, state: number) {
     Object.assign(f.cells[i], extra)
     angle[i] = rad(deg)
   }
-  Object.assign(f.cells[0], { x: 300, y: 300, r: early ? 56 : 46, tone: 2 })
-  f.ring = state >= 1 ? (early ? 86 : 74) : 0
+  Object.assign(f.cells[0], { x: 300, y: 300, r: 72, tone: 2 })
+  f.ring = state >= 1 ? 108 : 0
   const trained = state === 5
-  ;[225, 315, 90].forEach((deg, j) => at(TEAM + j, early ? 124 : 112, deg, { r: trained ? 15 : state > 5 ? 11 : 9, p: 0, tone: trained ? 2 : state > 5 ? 1 : 0 }))
+  ;[225, 315, 90].forEach((deg, j) => at(TEAM + j, trained ? 138 : 134, deg, { r: trained ? 22 : state > 5 ? 11 : 10, p: 0, tone: trained ? 2 : state > 5 ? 1 : 0 }))
   ;[0, 45].forEach((deg, j) => {
     const on = state >= 2
     const trial = state === 2
-    at(PROTO + j, on ? (early ? 164 : 158) : 0, deg, { r: on ? (trial ? 17 : state === 3 ? 15 : 10) : 0, p: 0, tone: trained ? 3 : 1, hollow: trial, dashed: trial })
+    at(PROTO + j, on ? (early ? 178 : 150) : 0, deg, { r: on ? (trial ? 20 : state === 3 ? 22 : 11) : 0, p: 0, tone: trained ? 3 : 1, hollow: trial, dashed: trial })
   })
   for (let j = 0; j < 16; j++) {
     const on = state >= 4 && (j < 8 || wide)
     const deg = j < 8 ? 22.5 + 45 * j : 45 * (j - 8)
-    at(DEV + j, on ? (wide ? 255 : trained ? 246 : 212) : 0, deg, { r: on ? (wide ? 7 : 8) : 0, p: 0, tone: trained ? 3 : 1 })
+    at(DEV + j, on ? (wide ? 255 : trained ? 252 : 226) : 0, deg, { r: on ? (wide ? 8.5 : 11) : 0, p: 0, tone: trained ? 3 : 1 })
   }
   const count: number[] = []
   const reachUp: number[] = []
@@ -137,12 +142,13 @@ function service(f: Formation, w: number, h: number, state: number) {
     // Training moves cells from the outer ring into the team.
     if (trained && host >= DEV && Math.floor(k / 16) % 2) host = TEAM + (k % 3)
     const on = host < PROTO || (host < DEV ? state >= 2 : state >= 4)
-    if (!on || (small && k % 5 < 2 && host >= DEV)) { Object.assign(c, { x: 300, y: 300, r: 0, p: 0 }); continue }
+    if (!on ) { Object.assign(c, { x: 300, y: 300, r: 0, p: 0 }); continue }
     const n = (count[host] = (count[host] ?? 0) + 1)
+    if (n > (trained && host < PROTO ? 26 : wide ? 8 : 11)) { Object.assign(c, { x: f.cells[host].x, y: f.cells[host].y, r: 0, p: 0 }); continue }
     const base = f.cells[host]
     const spread = host < PROTO ? (trained ? 0.92 : 1.4) : host < DEV ? 1.25 : wide ? 1.35 : 1.2
     const a = angle[host] + (((n * 0.618) % 1) - 0.5) * 2 * spread
-    const d = base.r + 5 + Math.sqrt(n) * (host >= DEV ? 7.2 : trained && host < PROTO ? 7.6 : 8.2)
+    const d = base.r + 5 + Math.sqrt(n) * (host >= DEV ? 9.6 : trained && host < PROTO ? 9.8 : 10)
     c.x = base.x + Math.cos(a) * d
     c.y = base.y + Math.sin(a) * d
     c.p = host
@@ -152,14 +158,14 @@ function service(f: Formation, w: number, h: number, state: number) {
       if (s < score) { score = s; c.p = q }
     }
     ;(placed[host] ??= []).push(i)
-    c.r = 1.6 + rnd(i) * 1.9 + (state === 2 && host >= PROTO ? 1.4 : 0) + (trained && host < PROTO ? 0.9 : 0)
+    c.r = (host >= DEV && wide ? 2.6 : 3) + rnd(i) * 1.8 + (state === 2 && host >= PROTO ? 1 : 0)
     c.tone = host < PROTO ? (state < 5 ? 0 : 1) : trained ? 3 : 1
     if (state === 2 && host >= PROTO) c.hollow = true
     reachUp[host] = Math.max(reachUp[host] ?? base.r, base.y - c.y + c.r)
     reachDown[host] = Math.max(reachDown[host] ?? base.r, c.y - base.y + c.r)
   }
   const label = (i: number, key: LabelKey, up: boolean, intro = false) =>
-    f.labels.push({ i, key, up, intro, ext: i ? (up ? reachUp : reachDown)[i] : early ? (state ? 86 : 64) : 74 })
+    f.labels.push({ i, key, up, intro, ext: i ? (up ? reachUp : reachDown)[i] : state ? 108 : 78 })
   label(0, 'platform', true, state === 1)
   if (state !== 4 && state !== 6) label(TEAM + 2, 'team', false, state === 1 || trained)
   if (state === 2) label(PROTO + 1, 'prototype', false, true)
@@ -173,7 +179,7 @@ function service(f: Formation, w: number, h: number, state: number) {
     if (l.i && c.tone === 3 && Math.abs(c.x - b.x) < 52 && Math.abs(c.y - b.y - labelY(l)) < 14) c.r = 0
   }
   // The view pulls back as the platform grows.
-  fit(f, w, h, state < 2 ? 1.62 : state < 4 ? 1.34 : 1)
+  fit(f, w, h, state < 2 ? 1.42 : state < 4 ? 1.26 : 1)
 }
 
 export const LANES = 16
@@ -227,7 +233,7 @@ function shield(f: Formation, w: number, h: number) {
     const t = (d - len[seg]) / (len[seg + 1] - len[seg] || 1)
     const [ax, ay] = edge[seg]
     const [bx, by] = edge[seg + 1]
-    Object.assign(f.cells[i], { x: cx + (ax + (bx - ax) * t) * m, y: top + (ay + (by - ay) * t) * m, r: 4.2 * (m / 460) + 0.8, p: i - 1, tone: 2, g: 0 })
+    Object.assign(f.cells[i], { x: cx + (ax + (bx - ax) * t) * m, y: top + (ay + (by - ay) * t) * m, r: 4.2 * (m / 460) + 0.8, p: i ? i - 1 : SHIELD_EDGE - 1, tone: 2, g: 0 })
   }
   let i = SHIELD_EDGE
   const step = 0.0615
@@ -240,16 +246,16 @@ function shield(f: Formation, w: number, h: number) {
       if (Math.abs(u) > flank(v + 0.04) - 0.055) continue
       const c = f.cells[i]
       Object.assign(c, { x: cx + u * m, y: top + v * m, r: 1.7 + rnd(i) * 1.6, tone: 1, g: 1 })
-      // Join up or across at random, so it reads as a mesh and not as ruled lines.
-      const near = above.filter((q) => Math.abs(f.cells[q].x - c.x) < step * m * 0.8)
-      c.p = near.length && (rnd(i, 4) < 0.8) ? near[near.length - 1] : line.length ? line[line.length - 1] : -1
+      // Every link leans the same way, so the plate reads as one clean weave.
+      const near = above.find((q) => f.cells[q].x > c.x && f.cells[q].x - c.x < step * m * 0.8)
+      c.p = near ?? -1
       line.push(i++)
     }
     above = line
   }
   for (let k = 0; i < N; i++, k++) {
     const a = k * GOLD
-    const d = 0.64 + rnd(i, 1) * 0.3
+    const d = 0.69 + rnd(i, 1) * 0.28
     const px = cx + Math.cos(a) * m * d
     const py = h / 2 + Math.sin(a) * m * d
     const off = px < 8 || px > w - 8 || py < 8 || py > h - 8
@@ -321,13 +327,14 @@ function tables(f: Formation, w: number, h: number) {
   })
 }
 
-export const RINGS = 0.88
+export const RINGS = 0.98
+export const RING_R = [152, 186, 220, 254]
 
 /** About: growth rings, one season outside the next. */
 function rings(f: Formation, w: number, h: number) {
   f.tie = 0
-  Object.assign(f.cells[0], { x: 300, y: 300, r: 50, tone: 2, g: -1 })
-  const radii = [88, 120, 154, 188, 222, 256]
+  Object.assign(f.cells[0], { x: 300, y: 300, r: 100, tone: 2, g: -1 })
+  const radii = RING_R
   const sum = radii.reduce((a, b) => a + b, 0)
   let i = 1
   radii.forEach((R, ring) => {
@@ -336,7 +343,7 @@ function rings(f: Formation, w: number, h: number) {
       const a = (k / n) * TAU + ring * 0.7
       const wob = 1 + 0.028 * Math.sin(a * 3 + 1) + 0.018 * Math.sin(a * 5 + ring * 0.25)
       polar(f.cells[i], R * wob + (rnd(i) - 0.5) * 3, a)
-      Object.assign(f.cells[i], { r: 1.8 + rnd(i, 1) * 1.4 + (rnd(i, 2) > 0.93 ? 4 : 0), p: k ? i - 1 : i + n - 1, tone: ring % 2 ? 1 : 0, g: ring })
+      Object.assign(f.cells[i], { r: 2.8 + rnd(i, 1) * 1.8 + (rnd(i, 2) > 0.93 ? 4 : 0), p: k ? i - 1 : i + n - 1, tone: ring % 2 ? 1 : 0, g: ring })
     }
   })
   fit(f, w, h, RINGS)
@@ -344,7 +351,7 @@ function rings(f: Formation, w: number, h: number) {
 
 // The finale: the ork himself, huge and roaring, with every other cell thrown out around him.
 export const ROAR = 85 // how far the jaw hangs, in head units
-const LOOP: [number, number][] = [[200, 52], [146, 56], [100, 82], [72, 126], [2, 98], [20, 152], [4, 170], [32, 192], [28, 208], [62, 222], [66, 270], [38, 262 + ROAR], [30, 306 + ROAR], [62, 366 + ROAR], [130, 400 + ROAR], [200, 406 + ROAR]]
+const LOOP: [number, number][] = [[200, 50], [140, 56], [80, 72], [2, 98], [0, 150], [10, 200], [28, 262 + ROAR * 0.4], [30, 306 + ROAR], [62, 366 + ROAR], [130, 400 + ROAR], [200, 406 + ROAR]]
 
 /** Contact. The box is 440 head units square, with the head's x = 200 in its middle. */
 function mark(f: Formation, w: number, h: number) {

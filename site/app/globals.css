@@ -36,12 +36,24 @@
 .over { position: relative; z-index: 2; }
 .net { touch-action: pan-y; }
 .net svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.net-live .net svg { visibility: hidden; }
-.net text { font: 400 13px var(--font-body); fill: var(--quiet); stroke: var(--ground); stroke-width: 8px; paint-order: stroke; }
+.net-live .net svg { transition: opacity 250ms; }
+.net-live .net.on svg { opacity: 0; transition: none; }
+/* These two make an entrance, so they stay hidden until they have been seen. */
+.net-live .net[data-net='mark']:not(.seen) svg, .net-live #service-diagram .net:not(.seen[data-state='6']) svg { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .net-live .net svg { transition: none; } }
+.net text { font: 400 13px var(--font-body); fill: var(--ink); stroke: var(--ground); stroke-width: 8px; paint-order: stroke; }
 .net-grab, .net-grab * { cursor: grab; }
 .net-held, .net-held * { cursor: grabbing; user-select: none; }
 
 .net > svg { pointer-events: none; }
+
+/* With JavaScript, the hero waits for the ork to land. If the script is slow, the drawing shows anyway. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not(.net-live) .net[data-net='hero'] svg { animation: show 1ms 1.6s both; }
+  .jolt { animation: jolt 260ms; }
+}
+@keyframes show { from { opacity: 0; } }
+@keyframes jolt { 18% { transform: translateY(9px); } 45% { transform: translateY(-4px); } 70% { transform: translateY(2px); } }
 
 :root { --wide: 1200px; }
 @media (min-width: 1600px) { :root { --wide: 1440px; } }

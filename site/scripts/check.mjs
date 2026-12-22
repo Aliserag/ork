@@ -88,6 +88,11 @@ await Promise.all([
     await mail.evaluate((e) => (e.style.visibility = 'hidden'))
     return a.equals(await page.screenshot({ clip })) && 'covered'
   }, { ...still, viewport: { width, height: 900 } })),
+  test('progress links stay on screen at 1280', async (page) => {
+    await page.locator('#build').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    const b = await page.locator('nav ol').boundingBox()
+    return b.x + b.width > 1280 && 'clipped'
+  }, { viewport: { width: 1280, height: 720 } }),
   test('progress follows the service in view', async (page) => {
     for (const [i, id] of ['strategy', 'prototyping', 'build', 'developer-relations', 'upskilling', 'growth'].entries()) {
       await page.locator(`nav a[href="#${id}"]`).evaluate((a) => a.click())

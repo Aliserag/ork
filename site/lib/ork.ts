@@ -1,7 +1,7 @@
 // An original ork, drawn as flat plates in the site palette. 400 unit box, centered on x = 200.
 const M = '#16302a', G = '#2f6b4f', I = '#5e7066', L = '#c9d3cc', F = '#eef1ec'
 
-export type Plate = { d: string; fill?: string; stroke?: string; w?: number; alpha?: number; part?: 'jaw' | 'eye' | 'mouth' | 'brow' }
+export type Plate = { d: string; fill?: string; stroke?: string; w?: number; alpha?: number; rim?: boolean; part?: 'jaw' | 'eye' | 'mouth' | 'brow' }
 
 const flip = (d: string) => { let i = 0; return d.replace(/-?\d+(\.\d+)?/g, (n) => String(i++ % 2 ? n : 400 - Number(n))) }
 const both = (p: Plate): Plate[] => [p, { ...p, d: flip(p.d) }]
@@ -14,13 +14,13 @@ const TUSK_R = 'M300 308 L312 262 L309 236 L303 222 L284 209 L280 230 L266 256 L
 
 export const HEAD: Plate[] = [
   // Ears
-  { d: 'M86 158 L6 108 L26 154 L12 168 L36 184 L32 200 L92 218 Z', fill: G, stroke: M, w: 9 },
-  { d: 'M314 158 L394 108 L376 154 L380 178 L354 190 L308 218 Z', fill: G, stroke: M, w: 9 },
+  { d: 'M86 158 L6 108 L26 154 L12 168 L36 184 L32 200 L92 218 Z', fill: G, stroke: M, w: 9, rim: true },
+  { d: 'M314 158 L394 108 L376 154 L380 178 L354 190 L308 218 Z', fill: G, stroke: M, w: 9, rim: true },
   ...both({ d: 'M80 168 L36 134 L48 166 L82 196 Z', fill: M }),
   // Mouth. The renderer stretches this down to the jaw.
   { d: 'M88 240 L312 240 L306 320 L94 320 Z', fill: M, part: 'mouth' },
   // Skull
-  { d: 'M200 62 L150 66 L106 90 L78 134 L66 196 L82 262 L200 282 L318 262 L334 196 L322 134 L294 90 L250 66 Z', fill: G, stroke: M, w: 10 },
+  { d: 'M200 62 L150 66 L106 90 L78 134 L66 196 L82 262 L200 282 L318 262 L334 196 L322 134 L294 90 L250 66 Z', fill: G, stroke: M, w: 10, rim: true },
   { d: 'M200 67 L249 71 L291 94 L317 136 L329 196 L314 258 L200 278 L212 236 L226 226 L214 172 L232 132 L220 92 Z', fill: M, alpha: 0.32 },
   // Scar and stitches
   { d: 'M118 104 L150 122 L172 118', stroke: M, w: 6 },
@@ -41,7 +41,7 @@ export const HEAD: Plate[] = [
   { d: 'M188 273 L212 273 L200 294 Z', fill: F },
   // Iron jaw
   ...[
-    { d: 'M50 254 L84 268 L96 296 L200 312 L304 296 L316 268 L350 254 L358 302 L328 356 L264 388 L200 394 L136 388 L72 356 L42 302 Z', fill: I, stroke: M, w: 10 },
+    { d: 'M50 254 L84 268 L96 296 L200 312 L304 296 L316 268 L350 254 L358 302 L328 356 L264 388 L200 394 L136 388 L72 356 L42 302 Z', fill: I, stroke: M, w: 10, rim: true },
     { d: 'M200 316 L304 300 L319 274 L346 262 L352 301 L324 352 L262 383 L200 389 Z', fill: M, alpha: 0.32 },
     { d: 'M55 262 L81 273 L93 302 L200 318 L200 326 L88 311 L75 282 L56 274 Z', fill: L },
     ...both({ d: 'M150 314 L143 386', stroke: M, w: 6 }),
