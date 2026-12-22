@@ -4,6 +4,9 @@ import { SERVICE_GROUNDS, diagram, services } from '@/content/site'
 
 const total = services.items.length
 
+/** A click during a smooth scroll can be swallowed by the browser, so ask again once it has settled on the new target. */
+const go = (id: string) => requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(id)!.scrollIntoView()))
+
 /** Six links that follow the service in view, and tell the diagram which state to show. */
 export function Progress() {
   // 0 before the first service, then the number of the current one.
@@ -34,7 +37,7 @@ export function Progress() {
           const on = i + 1 === current
           return (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="plain group flex h-11 items-center justify-center whitespace-nowrap text-[0.8125rem] text-[var(--quiet)] hover:text-[var(--link-on)]" aria-label={services.progressLabel(i + 1, total, s.name)} aria-current={on ? 'step' : undefined}>
+              <a href={`#${s.id}`} onClick={() => go(s.id)} className="plain group flex h-11 items-center justify-center whitespace-nowrap text-[0.8125rem] text-[var(--quiet)] hover:text-[var(--link-on)]" aria-label={services.progressLabel(i + 1, total, s.name)} aria-current={on ? 'step' : undefined}>
                 {on ? <span className="font-semibold text-[var(--link-on)]">{services.progress(i + 1, total)}</span>
                   : <span className="block size-2.5 rounded-full border-[1.5px] border-current group-hover:bg-current" />}
               </a>

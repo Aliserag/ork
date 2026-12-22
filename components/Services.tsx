@@ -25,7 +25,7 @@ export function Services() {
               <div className={`service-words over lg:col-span-5 lg:row-start-1 ${i % 2 ? 'lg:col-start-8 min-[1024px]:max-[1500px]:pr-12' : 'lg:col-start-1'}`}>
                 <h3 className={`name ${s.id === 'build' ? 'build-name' : ''}`}>{s.name}</h3>
                 <p className="tag mt-4 font-semibold text-[var(--quiet)]">{s.tag}</p>
-                <p className="mt-5 lead">{s.description}</p>
+                <p className="mt-5 lead max-w-[27ch]">{s.description}</p>
                 <ul className="gets mt-5 space-y-1.5">{s.gets.map((g) => <li key={g}>{g}</li>)}</ul>
                 <p className="stat mt-6 text-[0.9375rem] text-[var(--quiet)]">{s.stat.text} <a href={s.stat.url}>{s.stat.source}</a></p>
                 <p className="mt-7 flex flex-wrap gap-3">

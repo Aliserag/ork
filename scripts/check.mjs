@@ -27,7 +27,7 @@ await Promise.all([
     const text = await page.evaluate(() => { document.querySelectorAll('script, a[href^="mailto:"]').forEach((s) => s.remove()); return document.body.textContent + ' ' + document.title + [...document.querySelectorAll('[aria-label]')].map((e) => ' ' + e.ariaLabel) })
     // Words that read as slop. Pass anything else to avoid through BANNED.
     const loose = ['—', '–', '[verify', 'transformation', 'unlock the', 'leverage', 'seamless', 'cutting-edge', 'empower', 'end-to-end', 'solutions that', 'world-class']
-    const words = ['we', 'our', ...(process.env.BANNED?.split(',') ?? [])]
+    const words = process.env.BANNED?.split(',') ?? []
     return [...loose.filter((w) => text.toLowerCase().includes(w)), ...words.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text))].join(', ')
   }),
   ...[320, 360, 768, 1280, 1920].map((width) => test(`no sideways scroll at ${width}`, async (page) => {
@@ -117,9 +117,9 @@ await Promise.all([
   test('progress follows the service in view', async (page) => {
     for (const [i, id] of ['strategy', 'prototyping', 'build', 'developer-relations', 'upskilling', 'growth'].entries()) {
       await page.locator(`nav a[href="#${id}"]`).evaluate((a) => a.click())
-      await page.waitForTimeout(1100)
-      const now = await page.locator('[aria-current=step]').innerText()
-      if (now !== `${i + 1} of 6`) return `${id} shows ${now}`
+      const want = `${i + 1} of 6`
+      const ok = await page.waitForFunction((w) => document.querySelector('[aria-current=step]')?.innerText === w, want, { timeout: 4000 }).catch(() => null)
+      if (!ok) return `${id} shows ${await page.locator('[aria-current=step]').innerText()}`
     }
   }),
 ])
