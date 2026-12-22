@@ -84,8 +84,8 @@ export default function Page() {
         <Teeth n={6} />
         <div className="giant relative left-1/2 aspect-square">
           <Network shape="mark" w={800} h={800} className="absolute inset-0" />
-          <div className="pointer-events-none absolute inset-x-[36.5%] top-[50.5%] bottom-[28.5%] z-2 flex flex-col items-center justify-center text-center *:pointer-events-auto">
-            <h2 id="contact-title" className="section-title">{contact.headline}</h2>
+          <div className="pointer-events-none absolute inset-x-[36.5%] top-[50.5%] bottom-[28.5%] z-2 flex flex-col items-center justify-center text-center">
+            <h2 id="contact-title" className="section-title mouth-title">{contact.headline}</h2>
             <p className="mt-2">{contact.line}</p>
           </div>
         </div>

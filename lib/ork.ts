@@ -54,10 +54,10 @@ export const HINGE: Point = [77.8, 74.5]
 
 /** The service orks: goggle lens, living eye, head, antenna bulb, and the jaw patch that heaves as he breathes. */
 export const POSES: { lens: Point; eye: Point; bulb: Point; jaw: Box; head?: Box; prop?: Box }[] = [
-  { lens: [55.9, 20.7], eye: [44.6, 21.4], head: [49.5, 25, 15, 21], prop: [49, 80, 92, 38], bulb: [35.9, 3.6], jaw: [48.6, 37.9, 13, 10] },
+  { lens: [55.9, 20.7], eye: [44.6, 21.4], head: [49.5, 25, 15, 21], prop: [49, 88, 125, 54], bulb: [35.9, 3.6], jaw: [48.6, 37.9, 13, 10] },
   { lens: [56.7, 16.9], eye: [42.9, 18], head: [49, 24, 18, 25], bulb: [33.3, 3.6], jaw: [49.6, 37.4, 14, 10.7] },
   { lens: [65.7, 43.9], eye: [56, 42.9], head: [60, 47, 13, 17], bulb: [50.7, 30.4], jaw: [59.3, 55, 12, 9.3] },
   { lens: [53, 31.1], eye: [45.4, 30.3], bulb: [58.3, 21], jaw: [45.4, 44.3, 10, 8.6] },
-  { lens: [55.3, 17.6], eye: [43.3, 17.9], head: [48, 24, 17, 23], prop: [66, 64, 40, 23], bulb: [35.7, 3.1], jaw: [48.1, 35, 13.6, 10] },
+  { lens: [55.3, 17.6], eye: [43.3, 17.9], head: [48, 24, 17, 23], prop: [70, 65, 50, 25], bulb: [35.7, 3.1], jaw: [48.1, 35, 13.6, 10] },
   { lens: [58.9, 37.1], eye: [49.7, 36.9], head: [53, 43, 13, 17], bulb: [65.4, 29], jaw: [51.4, 47.1, 11.4, 9.3] },
 ]

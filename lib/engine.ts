@@ -1064,6 +1064,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         g.textBaseline = 'middle'
         g.textAlign = 'center'
         for (const l of labels) {
+          if (l.i && (burst > 0.08 || cracks.length)) continue // the branches are swinging; come back when they settle
           const half = g.measureText(diagram.labels[l.key]).width / 2 + 8
           const lx = clamp(x[l.i], half, W - half), ly = y[l.i] + labelY(l) * (l.i ? 1 + burst * 0.7 : 1) 
           if (W < 1024 && (shape === 'service' || shape === 'hero') && ly > ay + bh - 46) continue // would sit in the fade
@@ -1080,14 +1081,19 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       // Ground splinters fly behind him; pages and sparks from his hands fly in front.
       const behind = shape === 'service' || shape === 'hero' || shape === 'rings'
       const splinters = (front: boolean) => {
-        g.fillStyle = ink.tones[behind ? 1 : 2]
+        g.fillStyle = front ? '#b9f3dc' : ink.tones[behind ? 1 : 2]
         g.strokeStyle = M
         for (const c of cracks) {
           if (!!c.front !== front) continue
           const left = Math.max(0, 1 - c.t / 0.9)
           g.lineWidth = 2 * left
           g.beginPath()
-          for (const q of c.shards) if (q.s * left > 1.6) for (let k = 0; k < 3; k++) {
+          for (const q of c.shards) if (front && q.s > 8) {
+            // A loose page, turning as it falls.
+            const h = q.s * left, w = h * 0.72 * Math.cos(q.a * 1.7), cs = Math.cos(q.a * 0.5), sn = Math.sin(q.a * 0.5)
+            ;[[-w, -h], [w, -h * 0.86], [w, h], [-w, h * 0.86]].forEach(([u, v], k) => { const px = q.x + (u * cs - v * sn) * 0.62, py = q.y + (u * sn + v * cs) * 0.62; if (k) g.lineTo(px, py); else g.moveTo(px, py) })
+            g.closePath()
+          } else if (q.s * left > 1.6) for (let k = 0; k < 3; k++) {
             const a = q.a + k * 2.1 + (k === 1 ? 0.5 : 0), d = q.s * left
             if (k) g.lineTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)
             else g.moveTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)

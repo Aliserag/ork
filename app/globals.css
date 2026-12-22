@@ -138,3 +138,6 @@ nav[data-ink] { transition: opacity 180ms; }
 }
 @keyframes jaw { 0%, 100% { transform: none; } 42%, 62% { transform: translateY(26px); } 74% { transform: translateY(-7px); } 86% { transform: translateY(2px); } }
 @keyframes skull { 0%, 100% { transform: none; } 42%, 62% { transform: translateY(-9px); } 74% { transform: translateY(4px); } }
+
+/* Scales with the giant, so it always clears his tusks. */
+@media (min-width: 1024px) { .section-title.mouth-title { font-size: calc(var(--giant) * 0.066); } }
