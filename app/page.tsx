@@ -1,6 +1,6 @@
 import { CONTACT_EMAIL, about, contact, diagram, footer, header, hero, work } from '@/content/site'
 import { Living } from '@/components/Living'
-import { Mark, Wordmark } from '@/components/Mark'
+import { Wordmark } from '@/components/Mark'
 import { Teeth } from '@/components/Teeth'
 import { Network, OrkSymbol } from '@/components/Network'
 import { Services } from '@/components/Services'
@@ -14,23 +14,23 @@ export default function Page() {
       <OrkSymbol />
       <Living />
 
-      <header data-ground="field">
+      <header data-ground="moss">
         <div className="wrap over flex h-20 items-center justify-between">
           <a href="#top" className="plain ork font-display text-[2rem] leading-none font-extrabold tracking-[-0.01em]"><Wordmark /></a>
-          <a href="#contact">{header.contact}</a>
+          <a href="#contact" className="-mr-3 bg-[var(--ground)] px-3 py-1">{header.contact}</a>
         </div>
       </header>
 
       <main id="content" tabIndex={-1} className="outline-none">
-      <div data-ground="field">
+      <div data-ground="moss">
           <section aria-labelledby="hero-title" className="wrap grid lg:min-h-[calc(100svh-5rem)] items-center gap-y-4 pt-2 pb-14 lg:grid-rows-2 lg:grid-cols-12 lg:py-0">
             <h1 id="hero-title" className="hero-title over lg:col-span-7 lg:self-end" data-swell>{hero.headline}</h1>
             <div className="over max-lg:order-3 lg:col-span-7 lg:row-start-2 lg:self-start">
-              <p className="mt-2 max-w-[54ch]">{hero.paragraph}</p>
+              <p className="mt-2 max-w-[42ch]">{hero.paragraph}</p>
               <p className="mt-4 text-[var(--quiet)]">{hero.status}</p>
             </div>
             <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
-              <Network shape="hero" label={diagram.descriptions[0]} className="aspect-square w-[108%] -ml-[4%] lg:ml-0 lg:w-[min(58vw,96svh,1000px)]" />
+              <Network shape="hero" label={diagram.descriptions[0]} className="aspect-square hero-net w-[112%] -ml-[6%]" />
             </div>
           </section>
       </div>
@@ -80,23 +80,24 @@ export default function Page() {
         </div>
       </section>
 
-      <section data-ground="moss" aria-labelledby="contact-title" className="overflow-x-clip pt-24 pb-36 lg:pt-28 lg:pb-44">
+      <section data-ground="moss" aria-labelledby="contact-title" className="overflow-x-clip pt-10 pb-24 lg:pt-10 lg:pb-32">
         <Teeth n={6} />
         <div className="relative left-1/2 aspect-square -ml-[26rem] w-[52rem] lg:-ml-[28rem] lg:w-[56rem]">
           <Network shape="mark" w={800} h={800} className="absolute inset-0" />
           <div id="contact" className="pointer-events-none absolute inset-x-[36.5%] top-[50.5%] bottom-[28.5%] z-2 flex scroll-mt-[25rem] lg:scroll-mt-[28.5rem] flex-col items-center justify-center text-center *:pointer-events-auto">
             <h2 id="contact-title" className="section-title">{contact.headline}</h2>
             <p className="mt-2">{contact.line}</p>
-            <p className="max-w-full font-display text-[1rem] font-semibold lg:text-[1.125rem]">
-              <a href={`mailto:${CONTACT_EMAIL}`} data-bite className="inline-block leading-tight">{CONTACT_EMAIL.split('@')[0]}<wbr />@{CONTACT_EMAIL.split('@')[1]}</a>
+            <p className="email font-display font-semibold">
+              <a href={`mailto:${CONTACT_EMAIL}`} data-bite className="inline-block leading-tight">{CONTACT_EMAIL}</a>
             </p>
           </div>
         </div>
       </section>
       </main>
 
-      <footer data-ground="moss" className="pb-10 text-[0.8125rem]">
-        <div className="wrap over flex items-center gap-3 text-[var(--quiet)]"><Mark className="size-5 shrink-0" /><p>{footer}</p></div>
+      <footer data-ground="moss" className="overflow-clip pb-8 text-[0.8125rem]">
+        <p aria-hidden="true" className="over wrap giant-name ork"><Wordmark /></p>
+        <div className="wrap over text-[var(--quiet)]"><p>{footer}</p></div>
       </footer>
     </div>
   )

@@ -1,5 +1,5 @@
 import { diagram } from '@/content/site'
-import { LANES, N, NUT, RINGS, RING_R, SHIELD_BODY, SHIELD_EDGE, bend, build, hex, inShield, labelY, shieldBox, type Formation, type Shape } from './network'
+import { LANES, N, NUT, RINGS, RING_R, SHIELD_BODY, SHIELD_EDGE, bend, build, hex, inShield, labelY, lookout, shieldBox, type Formation, type Shape } from './network'
 import { HEAD_C, HEAD_R, POSE } from './ork'
 import { puppet, type Art, type Mood } from './puppet'
 import { TEETH, TEETH_H, teethShift } from './teeth'
@@ -70,12 +70,29 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   let queue: { i: number; at: number }[] = []
   let raidAt = 0, swapAt = 0
   /** Hold everything still for a moment, so a hit lands. */
-  const impact = (power: number, hold = 0.055) => { shake = Math.max(shake, power); if (clock > hitAt) { freeze = hold; hitAt = clock + 0.22 } }
+  const words = [...document.querySelectorAll<HTMLElement>('h1, h2, h3')]
+  words.forEach((h) => h.addEventListener('animationend', (e) => { if (e.target === h) h.classList.remove('jolt') }))
+  const impact = (power: number, hold = 0.055) => {
+    // A heavy hit is felt by the words nearby too.
+    if (power >= 12) for (const h of words) { const b = h.getBoundingClientRect(); if (b.bottom > 0 && b.top < innerHeight) h.classList.add('jolt') }
+    shake = Math.max(shake, power); if (clock > hitAt) { freeze = hold; hitAt = clock + 0.22 }
+  }
   let flung = -1, flungFor = 0, homing = false, squash = 0
+  let bitten = false // the reader is on the address
   let lunge = -1, burst = 0, zoom = 1, angry: number[] = [], demoAt = 0
   let velocity = 0
   // What he is doing: breath, blink and lights run for as long as he is on screen.
-  const mood: Mood = { t: 0, breath: 0.35, drop: 0, ex: 0, ey: 0, anger: 0, heat: 0, flash: 0, sway: 0, blink: 0, act: -1 }
+  const mood: Mood = { t: 0, breath: 0.35, drop: 0, ex: 0, ey: 0, anger: 0, heat: 0, flash: 0, sway: 0, blink: 0, grind: 0, snort: -1, act: -1 }
+  /** Where he is: on his cell, or keeping watch behind the shield. */
+  const seat = () => {
+    if (shape !== 'shield') return { x: x[0], y: y[0], r: r[0] }
+    const s = lookout(bw, bh)
+    return { x: ax + s.x, y: ay + s.y + (1 - peek) * s.r * 1.9, r: s.r }
+  }
+  const present = () => !!form && (form.core || shape === 'shield' || shape === 'tables')
+  let peek = 0 // 0 hidden behind the shield, 1 looking over it
+  let quirk = 0, quirkAt = 7, quirkT = -1 // now and then he snorts, grinds his jaw, or reads the headline
+  let gaze = { x: 0, y: 0, until: 0 } // where a finger last touched
   let blinkAt = 2.5, swayV = 0, lastX = 0
   let pose = 0, nextPose = 0, pop = -1 // which ork is on stage, and how far the swap has got
   const cutUntil = f32()
@@ -258,7 +275,11 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (!form) return
     if (shape === 'streams') for (let l = 0; l < LANES; l++) pulses.push({ lane: l, t: -Math.abs(l - LANES / 2) * 0.02 })
     if (shape === 'shield') raid(px, py, 13)
-    if (shape === 'pairs') {
+    if (shape === 'pairs' && form.cells.filter((c) => c.matched).length > N * 0.8) {
+      // All matched: tear the pairs apart so they can be made again.
+      form.cells.forEach((c, i) => { c.matched = false; drawn[i] = 0; c.tone = 1; vx[i] += (c.g ? 1 : -1) * (500 + ((i * 0.618) % 1) * 700); vy[i] += (((i * 0.414) % 1) - 0.5) * 700 })
+      impact(12, 0.06)
+    } else if (shape === 'pairs') {
       form.cells.forEach((c, i) => { const d = Math.hypot(x[i] - px, y[i] - py); if (d < 420 && !c.matched) queue.push({ i, at: clock + d / 620 }) })
       impact(9, 0.05)
     }
@@ -269,7 +290,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     wave(px, py, 1.5)
     if (shape === 'mark') {
       angry = [...angry.filter((t) => clock - t < 3), clock]
-      if (lunge < 0) { lunge = 0; bite = -1 }
+      if (lunge < 0 || lunge > 0.22) { lunge = 0; bite = -1 }
       return
     }
     if (shape === 'streams') return sever(px)
@@ -305,7 +326,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (i !== undefined) knock(i, x[i] - px, y[i] - py)
   }
 
-  function crack(px: number, py: number, size = 1) {
+  function crack(px: number, py: number, size = 1, spread = 0) {
     const turn = Math.random() * 6
     cracks.push({
       x: px, y: py, t: 0,
@@ -317,7 +338,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       }).flat(),
       shards: Array.from({ length: 9 }, () => {
         const a = Math.random() * 6.3, v = 160 + Math.random() * 300
-        return { x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220, s: (4 + Math.random() * 8) * size, a }
+        return { x: px + (Math.random() - 0.5) * spread, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 220, s: (4 + Math.random() * 8) * size, a }
       }),
     })
   }
@@ -406,6 +427,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         if (hard) {
           // The whole plate rocks back.
           for (let e = 0; e < SHIELD_BODY; e++) { vx[e] -= (dx / d) * 130; vy[e] -= (dy / d) * 130 }
+          mood.flash = 1
           impact(6, 0.035)
         }
       }
@@ -493,7 +515,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       const was = opening
       opening += dt
       if (opening < FALL) {
-        const from = Math.min(scrollY - cells[0].r * 1.6, ty[0] - 300)
+        const from = W < 1024 ? ty[0] - bh * 0.42 : Math.min(scrollY - cells[0].r * 1.6, ty[0] - 300)
         y[0] = from + (ty[0] - from) * (opening / FALL) ** 2
         vy[0] = 0
         jaw = 1
@@ -501,9 +523,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         y[0] = ty[0]; vy[0] = 420; squash = mood.flash = 1
         bite = 0.2
         impact(14, 0.06)
-        crack(tx[0], ty[0] + cells[0].r, 2.6)
-        const title = document.querySelector('[data-swell]')
-        title?.classList.add('jolt')
+        crack(tx[0], ty[0] + cells[0].r, 2.6, cells[0].r * 1.7)
       }
       if (opening > 1) opening = -1
     }
@@ -519,8 +539,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         if (strike > 1 && lunge > 0.15) { shake = Math.max(shake, 6); burst = Math.max(burst, 0.12) }
       } else if (lunge < strike + 0.07) { zoom = 0.94 + 0.2 * ((lunge - strike) / 0.07); jaw = Math.max(0, jaw - dt / 0.05) }
       else if (was < strike + 0.07) {
-        zoom = 1.14; jaw = 0; anger = mood.flash = 1; sated = 0.9; burst = 1
-        impact(17, 0.08)
+        zoom = 1.14; jaw = 0; anger = mood.flash = 1; sated = 0.9; burst = 0.6 + angry.length * 0.35
+        impact(12 + angry.length * 4, 0.06 + angry.length * 0.015)
         const s = cells[0].r / HEAD_R
         cracks.push({ x: 0, y: 0, t: 0, lines: [], shards: [74, 126, 274, 326].map((u) => ({ x: x[0] + (u - 200) * s, y: y[0] + (400 - HEAD_C) * s, vx: (u - 200) * 5, vy: -520 - u, s: 15, a: u })) })
         if (angry.length >= 3) angry = []
@@ -539,7 +559,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     }
     if (mood.act >= 0) {
       const was = mood.act
-      mood.act += dt / (pose === 3 ? 1.3 : 1.7)
+      mood.act += dt / (pose === 3 ? 1.05 : 1.6)
       perform(was, mood.act)
       if (mood.act > 1) mood.act = -1
     }
@@ -582,8 +602,9 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     anger += (cross - anger) * Math.min(1, dt * 14)
     if (anger < 0.004 && !cross) anger = 0
     const locked = shape === 'mark' && bitten
-    const lookX = inside && !locked ? clamp((mx - x[0]) / 60, -6, 6) : 0
-    const lookY = locked ? 3 : inside ? clamp((my - y[0]) / 90, -2.5, 3) : 0
+    const seen = inside ? { x: mx, y: my } : performance.now() < gaze.until ? gaze : null
+    const lookX = shape === 'shield' ? ex : seen && !locked ? clamp((seen.x - x[0]) / 45, -8, 8) : quirk === 3 && quirkT >= 0 ? -8 : 0
+    const lookY = shape === 'shield' ? ey : locked ? 3 : seen ? clamp((seen.y - y[0]) / 80, -3, 3.5) : clamp(velocity / 700, -3, 3)
     ex += (lookX - ex) * Math.min(1, dt * 14)
     ey += (lookY - ey) * Math.min(1, dt * 14)
     tilt += ((held === 0 ? clamp(vx[0] / 2600, -0.3, 0.3) : 0) - tilt) * Math.min(1, dt * 12)
@@ -617,7 +638,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         hx = ax + bw / 2 + ox * cs - oy * sn
         hy = ay + bh / 2 + ox * sn + oy * cs
       }
-      if (burst && i && form!.core && shape !== 'mark') { const s = 1 + burst * 0.3; hx = tx[0] + (hx - tx[0]) * s; hy = ty[0] + (hy - ty[0]) * s }
+      if (burst && i && form!.core && shape !== 'mark') { const s = 1 + burst * (W < 1024 ? 0.12 : 0.3); hx = tx[0] + (hx - tx[0]) * s; hy = ty[0] + (hy - ty[0]) * s; }
       if (shape === 'mark' && i) { const s = 1 + jaw * 0.05 * (c.g! + 1) + burst * (0.55 + c.g! * 0.2); hx = tx[0] + (hx - tx[0]) * s; hy = ty[0] + (hy - ty[0]) * s }
       if (focus >= 0 && c.g === focus) grow += 0.55
       if (i === hub) { hx += clamp((mx - hx) * 0.3, -8, 8); hy += clamp((my - hy) * 0.3, -8, 8) }
@@ -630,7 +651,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         flungFor += dt
         const core = i === 0 && form!.core
         const R = core ? r[0] * 0.95 : c.r * 1.6
-        const x0 = ax + (core ? R * 0.55 : R), x1 = core ? scrollX + W - R : ax + bw - R
+        const x0 = core ? scrollX + R : ax + R, x1 = core ? scrollX + W - R : ax + bw - R
         const y0 = core ? scrollY + R : ay + R, y1 = core ? scrollY + innerHeight - R : ay + bh - R
         x[i] += vx[i] * dt; y[i] += vy[i] * dt
         const hitX = x[i] < x0 ? -1 : x[i] > x1 ? 1 : 0
@@ -692,7 +713,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         for (const w of waves) {
           const dx = x[i] - w.x, dy = y[i] - w.y, q = Math.hypot(dx, dy) || 1
           const gap = q - w.t * 1500
-          if (gap < 0 && gap > -90 && i) { const s = 14000 * w.power * Math.exp(-q / (shape === 'mark' ? 700 : 330)) * mix; fx += (dx / q) * s; fy += (dy / q) * s }
+          if (gap < 0 && gap > -90 && i) { const s = (shape === 'shield' && i < SHIELD_BODY ? 0.16 : 1) * 14000 * w.power * Math.exp(-q / (shape === 'mark' ? 700 : 330)) * mix; fx += (dx / q) * s; fy += (dy / q) * s }
         }
         vx[i] += fx * dt; vy[i] += fy * dt
         x[i] += vx[i] * dt; y[i] += vy[i] * dt
@@ -726,8 +747,10 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       }
       if (at(0.45)) for (let i = 1; i < N; i++) if (cells[i].hollow) glow[i] = 1
     } else if (pose === 3) {
-      if (at(0.45)) {
-        const [px, py] = spot(92, 62)
+      if (at(0.28)) {
+        // The head comes down on the shipped feature and sends it flying.
+        const [px, py] = [x[4], y[4]]
+        for (let i = 1; i < N; i++) if (r[i] > 0.5 && (i === 4 || cells[i].p === 4 || Math.hypot(x[i] - px, y[i] - py) < 90)) { const k = Math.random(); vx[i] += 500 + k * 900; vy[i] -= 700 + k * 900; glow[i] = 1 }
         mood.flash = 1; burst = 1
         impact(18, 0.08)
         crack(px, py, 2.6)
@@ -750,26 +773,53 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     const phase = (mood.t * (0.24 + mood.heat * 0.12)) % 1
     const full = phase < 0.4 ? 0.5 - 0.5 * Math.cos((phase / 0.4) * Math.PI) : 0.5 + 0.5 * Math.cos(((phase - 0.4) / 0.6) * Math.PI)
     mood.breath += (full - mood.breath) * Math.min(1, dt * 6)
-    const near = inside ? clamp(1.5 - Math.hypot(x[0] - mx, y[0] - my) / (r[0] * 1.7), 0, 1) : 0
+    const me = seat()
+    const near = inside ? clamp(1.5 - Math.hypot(me.x - mx, me.y - my) / (me.r * 1.7), 0, 1) : 0
     mood.heat += (near - mood.heat) * Math.min(1, dt * 5)
     mood.flash = mood.flash < 0.01 ? 0 : mood.flash * Math.exp(-dt * 4)
     if (mood.t > blinkAt + 0.16) blinkAt = mood.t + 2 + Math.random() * 4
     const b = (mood.t - blinkAt) / 0.16
     mood.blink = b > 0 && b < 1 ? Math.sin(b * Math.PI) : 0
+    // Left alone, he finds something to do.
+    if (quirkT < 0 && mood.t > quirkAt && !inside && form!.core) { quirk = 1 + Math.floor(Math.random() * 3); quirkT = 0 }
+    if (quirkT >= 0) {
+      quirkT += dt
+      const long = quirk === 3 ? 1.6 : 1
+      mood.snort = quirk === 1 && quirkT < 1 ? quirkT : -1
+      mood.grind = quirk === 2 ? Math.sin(quirkT * 16) * 7 * Math.sin((Math.min(1, quirkT) * Math.PI)) : 0
+      if (quirk === 1 && quirkT < 0.12) mood.flash = Math.max(mood.flash, 0.45)
+      if (quirk === 3) { ex += ((quirkT < 1.2 ? -8 : 0) - ex) * Math.min(1, dt * 9); ey += ((quirkT < 1.2 ? -1.5 : 0) - ey) * Math.min(1, dt * 9) }
+      if (quirkT > long) { quirkT = -1; quirkAt = mood.t + 6 + Math.random() * 6; mood.snort = -1; mood.grind = 0 }
+    }
+    if (shape === 'mark' && bitten) {
+      // The address is in his mouth and he is straining not to bite.
+      mood.heat += (1 - mood.heat) * Math.min(1, dt * 8)
+      mood.flash = Math.max(mood.flash, 0.22 + 0.18 * Math.sin(mood.t * 11))
+      mood.grind = Math.sin(mood.t * 47) * 1.3
+    } else if (quirkT < 0) mood.grind = 0
     // The antenna whips with every move of the head.
-    const v = clamp((x[0] - lastX) / dt, -1500, 1500)
-    lastX = x[0]
+    const v = clamp((me.x - lastX) / dt, -1500, 1500)
+    lastX = me.x
+    if (shape === 'shield') {
+      // He ducks when something hits the plate or a hand comes near.
+      const up = mix > 0.9 && near < 0.45 && mood.flash < 0.25 ? 1 : 0
+      peek += (up - peek) * Math.min(1, dt * (up ? 5 : 22))
+      const look = Math.min(1, dt * 10)
+      ex += ((inside ? clamp((mx - me.x) / 60, -6, 6) : Math.sin(mood.t * 0.7) * 5) - ex) * look
+      ey += ((inside ? clamp((my - me.y) / 90, -2.5, 3) : 1) - ey) * look
+    } else peek = 0
     swayV += (-mood.sway * 190 - swayV * 5 - v * 0.02 + Math.sin(mood.t * 2.3) * 0.7 + mood.flash * Math.sin(mood.t * 60) * 26) * dt
     mood.sway = clamp(mood.sway + swayV * dt, -0.5, 0.5)
   }
 
   function drawHead() {
     const giant = shape === 'mark'
+    const me = seat()
     mood.ex = ex; mood.ey = ey; mood.anger = anger
     let size = 1
     if (pop >= 0) size = pop < 0.15 ? 1 - 0.85 * (pop / 0.15) ** 2 : pop < 0.34 ? 0.15 + 0.97 * ((pop - 0.15) / 0.19) : 1.12 - 0.12 * Math.min(1, (pop - 0.34) / 0.1)
     g!.save()
-    g!.translate(x[0], y[0])
+    g!.translate(me.x, me.y)
     g!.rotate(tilt + (pop >= 0 ? clamp((tx[0] - x[0]) / 1800, -0.35, 0.35) : 0))
     if (pose && !giant) {
       const k = ((POSE * r[0]) / 100) * size
@@ -781,12 +831,13 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       g!.save()
       g!.translate(x[0], y[0])
     }
-    const s = (r[0] / HEAD_R) * size
+    const s = (me.r / HEAD_R) * size
     g!.scale(s, s)
     let drop = hang + jaw * (giant ? 20 : 62) - (giant ? anger * 6 : 0)
     if (giant) {
       // The jaw may never rise past the address, wherever the skull is.
-      drop = Math.max(drop, -7 + (ty[0] - y[0]) / s)
+      const lift = lunge >= 0 && zoom < 1 ? (1 - zoom) * 420 : 0
+      drop = Math.max(drop, 236 / zoom - 243 + (lift + jaw * 5) / Math.min(1, zoom) + (ty[0] - y[0]) / s)
       g!.translate(0, 105); g!.scale(zoom, zoom); g!.translate(0, -105)
     }
     if (squash) { g!.translate(0, 190); g!.scale(1 + squash * 0.07, 1 - squash * 0.1); g!.translate(0, -190) }
@@ -803,12 +854,18 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     g.save()
     if (idle) {
       // Only he is moving, so only his part of the canvas is drawn again.
-      const w = r[0] * 1.75
+      const me = seat(), w = me.r * 1.75
       g.beginPath()
-      g.rect(x[0] - w, y[0] - top - w, w * 2, w * (shape === 'mark' ? 2.4 : 2))
+      g.rect(me.x - w, me.y - top - w, w * 2, w * (shape === 'mark' ? 2.4 : 2))
       g.clip()
     }
     g.clearRect(0, 0, W, H)
+    if (W < 1024 && (shape === 'service' || shape === 'hero')) {
+      // On a phone the words are right below, so nothing may spill onto them.
+      g.beginPath()
+      g.rect(0, 0, W, ay + bh + 6 - top)
+      g.clip()
+    }
     const fade = still.matches ? 1 : Math.max(0, (mix - 0.35) / 0.65)
     const focus = shape === 'rings' && inside ? ringAt(Math.hypot(mx - ax - bw / 2, my - ay - bh / 2)) : -1
     const line = (i: number) => {
@@ -846,9 +903,13 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       g.lineWidth = shape === 'pairs' ? 2.4 : 1.5
       g.strokeStyle = ink.thread
       g.globalAlpha = ink.alpha * fade
-      g.beginPath()
-      if (fade) for (let i = 0; i < N; i++) if (cells[i].p >= 0 && r[i] > 0.4 && !lit[i] && !cells[i].dashed) line(i)
-      g.stroke()
+      const plain = g.lineWidth
+      for (const wide of shape === 'hero' ? [5, 3, 1.5] : [0]) {
+        g.lineWidth = wide ? wide * (W < 700 ? 0.6 : 1) : plain
+        g.beginPath()
+        if (fade) for (let i = 0; i < N; i++) if (cells[i].p >= 0 && r[i] > 0.4 && !lit[i] && !cells[i].dashed && (!wide || (cells[i].w ?? 1.5) === wide)) line(i)
+        g.stroke()
+      }
       if (fade && (hover >= 0 || focus >= 0)) {
         g.globalAlpha = fade
         g.lineWidth = 3
@@ -865,7 +926,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         for (let i = 0; i < N; i++) if (cells[i].p >= 0 && glow[i] > 0.12) line(i)
         g.stroke()
       }
-      if (shape === 'shield') {
+      if (shape === 'shield' && landed) {
         // Strays leave a streak when they charge.
         g.globalAlpha = 0.7
         g.lineWidth = 3
@@ -885,6 +946,21 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       g.setLineDash([])
       g.globalAlpha = 1
 
+      if (shape === 'shield') {
+        // He keeps watch from behind the plate.
+        if (peek > 0.01 || still.matches) drawHead()
+        g.fillStyle = ink.ground
+        g.beginPath()
+        for (let i = 0; i < SHIELD_EDGE; i++) i ? g.lineTo(x[i], y[i]) : g.moveTo(x[i], y[i])
+        g.fill()
+        g.strokeStyle = ink.thread
+        g.globalAlpha = ink.alpha * fade
+        g.beginPath()
+        for (let i = SHIELD_EDGE; i < SHIELD_BODY; i++) if (cells[i].p >= 0 && r[i] > 0.4) line(i)
+        g.stroke()
+        g.globalAlpha = 1
+      }
+
       // Cells: rivets when small, hex nuts when large
       for (let tone = 0; tone < 4; tone++) {
         g.fillStyle = ink.tones[tone]
@@ -892,7 +968,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         for (let i = 0; i < N; i++) {
           const c = cells[i]
           const own = lit[i] || glow[i] > 0.45 || (focus >= 0 && c.g === focus) ? 2 : c.tone
-          if (own !== tone || r[i] < 0.3 || c.hollow || (i === 0 && form.core)) continue
+          if (own !== tone || r[i] < 0.3 || c.hollow || (i === 0 && (form.core || shape === 'tables'))) continue
           if (r[i] < NUT) { g.moveTo(x[i] + r[i], y[i]); g.arc(x[i], y[i], r[i], 0, 7); continue }
           hex(x[i], y[i], r[i] * 1.06, i + (x[i] - tx[i]) * 0.02).forEach(([px, py], k) => (k ? g.lineTo(px, py) : g.moveTo(px, py)))
           g.closePath()
@@ -901,7 +977,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       }
       g.fillStyle = ink.ground
       g.beginPath()
-      for (let i = form.core ? 1 : 0; i < N; i++) if (r[i] > 4 && !cells[i].hollow) { g.moveTo(x[i] + r[i] * 0.42, y[i]); g.arc(x[i], y[i], r[i] * 0.42, 0, 7) }
+      for (let i = form.core || shape === 'tables' ? 1 : 0; i < N; i++) if (r[i] > 4 && !cells[i].hollow) { g.moveTo(x[i] + r[i] * 0.42, y[i]); g.arc(x[i], y[i], r[i] * 0.42, 0, 7) }
       g.fill()
       g.fillStyle = ink.ground
       g.strokeStyle = ink.thread
@@ -913,6 +989,25 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         g.stroke()
       }
       g.setLineDash([])
+
+      // Labels
+      g.globalAlpha = mix > 0.75 ? (mix - 0.75) * 4 : 0
+      if (g.globalAlpha) {
+        const size = W >= 1024 ? 15 : 13
+        g.font = `400 ${size}px ${font}`
+        g.textBaseline = 'middle'
+        g.textAlign = 'center'
+        for (const l of labels) {
+          const lx = x[l.i], ly = y[l.i] + labelY(l) 
+          g.strokeStyle = ink.ground
+          g.lineWidth = 9
+          g.lineJoin = 'round'
+          g.strokeText(diagram.labels[l.key], lx, ly)
+          g.fillStyle = ink.label
+          g.fillText(diagram.labels[l.key], lx, ly)
+        }
+      }
+      g.globalAlpha = 1
 
       // Cracks where the ground was struck
       if (cracks.length) {
@@ -932,8 +1027,12 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         }
       }
 
-      if (form.core) drawHead()
-      g.fillStyle = ink.tones[2]
+      // Splinters fly past him, except where he stands in the way of the blow.
+      const behind = shape === 'service' || shape === 'hero' || shape === 'rings'
+      if (!behind && (form.core || shape === 'tables')) drawHead()
+      g.fillStyle = ink.tones[behind ? 1 : 2]
+      g.strokeStyle = M
+      g.lineWidth = 2
       for (const c of cracks) {
         const left = Math.max(0, 1 - c.t / 0.9)
         g.beginPath()
@@ -943,24 +1042,10 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
           else g.moveTo(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d)
         }
         g.fill()
+        g.stroke()
       }
+      if (behind) drawHead()
 
-      // Labels
-      g.globalAlpha = mix > 0.75 ? (mix - 0.75) * 4 : 0
-      if (g.globalAlpha) {
-        const size = W >= 1024 ? 15 : 13
-        g.font = `400 ${size}px ${font}`
-        g.textBaseline = 'middle'
-        g.textAlign = 'center'
-        for (const l of labels) {
-          const lx = x[l.i], ly = y[l.i] + labelY(l) 
-          const half = g.measureText(diagram.labels[l.key]).width / 2 + 6
-          g.fillStyle = ink.ground
-          g.fillRect(lx - half, ly - size * 0.8, half * 2, size * 1.6)
-          g.fillStyle = ink.label
-          g.fillText(diagram.labels[l.key], lx, ly)
-        }
-      }
       g.restore()
     }
     g.restore()
@@ -974,16 +1059,17 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (idle && now - last < 30) { raf = requestAnimationFrame(frame); return }
     const dt = last ? Math.min((now - last) / 1000, 0.034) : 0.016
     last = now
-    velocity = velocity * 0.5 + ((scrollY - seen) / dt) * 0.5
-    speed = Math.abs(scrollY - seen) / dt
-    seen = scrollY
+    velocity = velocity * 0.5 + ((scrollY - seenY) / dt) * 0.5
+    speed = Math.abs(scrollY - seenY) / dt
+    seenY = scrollY
     const scrolled = scrollY !== lastScroll
     if (press && now - press.t > 250 && press.i >= 0) seize()
     aim()
     if (!form) return
     if (inside) { mx = cx + scrollX; my = cy + scrollY }
     if (inside && held < 0 && !finger && (scrolled || count++ % 4 === 0)) light(onLink || mix < 1 ? -1 : pick(mx, my))
-    const onStage = form.core && y[0] + r[0] * 2 > scrollY && y[0] - r[0] * 2 < scrollY + innerHeight
+    const me = seat()
+    const onStage = present() && me.y + me.r * 2 > scrollY && me.y - me.r * 2 < scrollY + innerHeight
     if (!still.matches && onStage && !(freeze > 0)) live(dt)
     if (still.matches) calm = 1
     else if (idle && calm >= 0.2) {}
@@ -998,8 +1084,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (calm < 0.2 || (onStage && !still.matches)) raf = requestAnimationFrame(frame)
   }
 
-  let bitten = false, over = false, focused = false
-  let seen = scrollY
+  let over = false, focused = false
+  let seenY = scrollY
   /** A press on a small cell becomes a grab only once it moves or lingers. */
   function seize() {
     if (!press) return
@@ -1018,7 +1104,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       // Read the gesture first: only a sideways pull takes hold, so scrolling is never hijacked.
       if (finger && held < 0) {
         const fx = Math.abs(e.pageX - finger.x), fy = Math.abs(e.pageY - finger.y)
-        if (fx > 8 && fx > fy) { const i = pick(finger.x, finger.y, 30); if (i >= 0) { mx = finger.x; my = finger.y; grab(i); at(e) } finger = null }
+        if (fx > 8 && fx > fy && shape === 'rings') { ringHeld = ringAt(Math.hypot(finger.x - ax - bw / 2, finger.y - ay - bh / 2)); if (ringHeld >= 0) finger = null }
+        if (finger && fx > 8 && fx > fy) { const i = pick(finger.x, finger.y, 30); if (i >= 0) { mx = finger.x; my = finger.y; grab(i); at(e) } finger = null }
       }
       if (held >= 0 || shape === 'rings') { inside = true; onMove(dx, dy) }
       return stir()
@@ -1056,7 +1143,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     press = null
     ringHeld = -1
     root.classList.remove('net-held')
-    if (e.pointerType === 'touch') { inside = false; mx = my = FAR; light(-1) }
+    if (e.pointerType === 'touch') { gaze = { x: e.pageX, y: e.pageY, until: performance.now() + 2600 }; inside = false; mx = my = FAR; light(-1) }
     stir()
   }
   const leave = () => { inside = false; mx = my = FAR; light(-1); stir() }
@@ -1084,7 +1171,10 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     addEventListener('blur', () => { drop(false); press = null; ringHeld = -1; root.classList.remove('net-held'); wake() }, on)
     root.addEventListener('pointerleave', leave, on)
     document.querySelector('.ork')?.addEventListener('pointerenter', () => form?.core && chomp(), on)
-    for (const el of document.querySelectorAll('[data-bite]')) for (const t of ['pointerenter', 'pointerleave', 'focus', 'blur']) el.addEventListener(t, bait, on)
+    for (const el of document.querySelectorAll('[data-bite]')) {
+      for (const t of ['pointerenter', 'pointerleave', 'focus', 'blur']) el.addEventListener(t, bait, on)
+      el.addEventListener('click', () => { if (shape === 'mark') { lunge = 0; bite = -1; stir() } }, on)
+    }
   }
   const watch = new MutationObserver(stir)
   anchors.forEach((a) => watch.observe(a, { attributeFilter: ['data-state'] }))

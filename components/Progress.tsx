@@ -11,9 +11,9 @@ export function Progress() {
 
   useEffect(() => {
     const blocks = services.items.map((s) => document.getElementById(s.id)!)
-    const measure = () => setState(blocks.filter((b) => b.getBoundingClientRect().top <= innerHeight / 2).length)
+    const measure = () => setState(blocks.filter((b) => b.getBoundingClientRect().top <= innerHeight * 0.56).length)
     // One thin line at mid screen, so states step and never scrub.
-    const io = new IntersectionObserver(measure, { rootMargin: '-50% 0px -50% 0px' })
+    const io = new IntersectionObserver(measure, { rootMargin: '-56% 0px -44% 0px' })
     blocks.forEach((b) => io.observe(b))
     measure()
     return () => io.disconnect()
@@ -27,13 +27,13 @@ export function Progress() {
 
   const current = Math.max(1, state)
   return (
-    <nav aria-label={services.headline} data-ink={SERVICE_GROUNDS[current - 1]} className="pointer-events-auto absolute right-3 xl:right-6">
-      <ol className="flex w-14 flex-col gap-1">
+    <nav aria-label={services.headline} data-ink={SERVICE_GROUNDS[current - 1]} className="pointer-events-auto absolute right-3 rounded-full bg-[var(--ground)] px-1.5 py-2 xl:right-5">
+      <ol className="flex w-11 flex-col">
         {services.items.map((s, i) => {
           const on = i + 1 === current
           return (
             <li key={s.id}>
-              <a href={`#${s.id}`} className="plain group flex h-11 items-center justify-end text-[0.8125rem] text-[var(--quiet)] hover:text-[var(--link-on)]" aria-label={services.progressLabel(i + 1, total, s.name)} aria-current={on ? 'step' : undefined}>
+              <a href={`#${s.id}`} className="plain group flex h-11 items-center justify-center whitespace-nowrap text-[0.8125rem] text-[var(--quiet)] hover:text-[var(--link-on)]" aria-label={services.progressLabel(i + 1, total, s.name)} aria-current={on ? 'step' : undefined}>
                 {on ? <span className="font-semibold text-[var(--link-on)]">{services.progress(i + 1, total)}</span>
                   : <span className="block size-2.5 rounded-full border-[1.5px] border-current group-hover:bg-current" />}
               </a>

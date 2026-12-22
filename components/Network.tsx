@@ -1,9 +1,10 @@
 import { useId } from 'react'
 import { diagram } from '@/content/site'
-import { NUT, bend, build, hex, labelY, type Shape } from '@/lib/network'
+import { NUT, SHIELD_EDGE, bend, build, hex, labelY, lookout, type Shape } from '@/lib/network'
 import { ART, HEAD_C, HEAD_R, POSE, src, type Part } from '@/lib/ork'
 
 const f1 = (n: number) => Math.round(n * 10) / 10
+const place = (c: { x: number; y: number; r: number }) => `translate(${f1(c.x)} ${f1(c.y)}) scale(${f1((c.r / HEAD_R) * 100) / 100}) translate(-200 ${-HEAD_C})`
 const TONES = ['var(--soft)', 'var(--thread)', 'var(--ink)', 'var(--dim)']
 
 /**
@@ -16,7 +17,7 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
   const id = useId()
   const f = build(shape, w, h, state)
   const { cells } = f
-  let threads = ''
+  const threads: Record<string, string> = {}
   let dashed = ''
   let holes = ''
   const nuts: Record<number, string> = {}
@@ -28,9 +29,9 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
       const [qx, qy] = bend(p.x, p.y, c.x, c.y, 18)
       const d = `M${f1(p.x)} ${f1(p.y)}${c.mate === undefined ? 'L' : `Q${f1(qx)} ${f1(qy)} `}${f1(c.x)} ${f1(c.y)}`
       if (c.dashed) dashed += d
-      else threads += d
+      else threads[c.w ?? 1.5] = (threads[c.w ?? 1.5] ?? '') + d
     }
-    if ((i === 0 && f.core) || c.hollow) return
+    if ((i === 0 && (f.core || shape === 'tables')) || c.hollow) return
     if (c.r >= NUT) {
       if (c.r > 4) holes += `M${f1(c.x)} ${f1(c.y)}h0`
       nuts[c.tone] = (nuts[c.tone] ?? '') + 'M' + hex(c.x, c.y, c.r, i).map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L') + 'Z'
@@ -48,7 +49,13 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
     <div className={`net ${className}`} data-net={shape} data-state={state} {...(label && { role: 'img', 'aria-labelledby': id })}>
       {label && <p id={id} className="sr-only" aria-live={live ? 'polite' : undefined}>{label}</p>}
       <svg viewBox={`0 0 ${w} ${h}`} aria-hidden="true" preserveAspectRatio="xMidYMid meet">
-        <path d={threads} fill="none" stroke="var(--thread)" strokeWidth="1.5" opacity="0.6" />
+        {shape === 'shield' && (
+          <>
+            <use href="#ork" transform={place(lookout(w, h))} />
+            <path d={'M' + cells.slice(0, SHIELD_EDGE).map((c) => `${f1(c.x)} ${f1(c.y)}`).join('L') + 'Z'} fill="var(--ground)" />
+          </>
+        )}
+        {Object.entries(threads).map(([wide, d]) => <path key={wide} d={d} fill="none" stroke="var(--thread)" strokeWidth={wide} opacity="0.6" />)}
         {dashed && <path d={dashed} fill="none" stroke="var(--thread)" strokeWidth="1.5" strokeDasharray="4 6" />}
         {f.ring > 0 && <circle cx={core.x} cy={core.y} r={f.ring} fill="none" stroke="var(--thread)" strokeWidth="1.5" strokeDasharray="4 6" />}
         {Object.entries(dots).map(([key, d]) => {
@@ -58,7 +65,7 @@ export function Network({ shape, state = 0, w = 600, h = 600, className = '', la
         {cells.map((c, i) => c.hollow && <circle key={i} cx={f1(c.x)} cy={f1(c.y)} r={f1(c.r)} fill="var(--ground)" stroke="var(--thread)" strokeWidth="1.5" strokeDasharray={c.r > 8 ? '4 4' : undefined} />)}
         {Object.entries(nuts).map(([tone, d]) => <path key={tone} d={d} fill={TONES[Number(tone)]} />)}
         <path d={holes} stroke="var(--ground)" strokeWidth="4" strokeLinecap="round" />
-        {f.core && shape !== 'service' && <use href={shape === 'mark' ? '#ork-roar' : '#ork'} transform={`translate(${f1(core.x)} ${f1(core.y)}) scale(${core.r / HEAD_R}) translate(-200 ${-HEAD_C})`} />}
+        {(f.core || shape === 'tables') && shape !== 'service' && <use href={shape === 'mark' ? '#ork-roar' : '#ork'} transform={place(core)} />}
         {f.labels.map((l) => (
           <text key={l.key} x={f1(cells[l.i].x)} y={f1(cells[l.i].y + labelY(l) + 4)} textAnchor="middle">{diagram.labels[l.key]}</text>
         ))}

@@ -7,7 +7,7 @@ export const company = {
 }
 
 export const meta = {
-  title: 'Ork AI Labs | AI and blockchain platforms and developer relations, Cedar Park, Texas',
+  title: 'Ork AI Labs | AI and blockchain platforms and developer relations',
   description:
     'Ork AI Labs LLC designs and builds AI and blockchain software platforms and runs the developer relations for them. Cedar Park, Texas.',
 }
@@ -17,7 +17,7 @@ export const header = { skip: 'Skip to content', contact: 'Contact' }
 export const hero = {
   headline: 'AI and blockchain platforms, built to be built on.',
   paragraph:
-    'Ork AI Labs designs and builds the software. It also runs the developer relations: education, docs, onboarding, support and partnerships. One company does both, so the docs are written alongside the product.',
+    'Ork AI Labs designs and builds the platform and runs its developer relations: education, docs, onboarding, support and partnerships. One company does both, so the docs are written alongside the product.',
   status: 'Ork AI Labs LLC, Cedar Park, Texas. Founded in 2026.',
 }
 
@@ -34,7 +34,7 @@ export const services = {
       name: 'Product strategy and architecture',
       description:
         'Set product strategy and the roadmap, design the platform architecture, and drive products from idea to launch.',
-      aim: 'The first release is scoped to ship in months, on an architecture other teams can extend without a rewrite.',
+      aim: 'The first release is small, and other teams can extend its architecture without a rewrite.',
     },
     {
       id: 'prototyping',
@@ -47,7 +47,7 @@ export const services = {
       id: 'build',
       name: 'Build',
       description: 'Design and build AI tools, prototypes, data systems and automated workflows.',
-      aim: 'Every automated workflow is built to log what it did, so engineers can check its work.',
+      aim: 'Every automated workflow logs what it did, so engineers can check its work.',
     },
     {
       id: 'developer-relations',
@@ -88,7 +88,7 @@ export const diagram = {
     'The prototypes are now shipped features connected to the platform.',
     'A ring of outside developers and partners connects to the platform.',
     'The core team is highlighted, now trained to run the platform’s tools.',
-    'The developer ring doubles in size as more builders join.',
+    'More active builders join the ring around the platform.',
   ],
 }
 
@@ -101,7 +101,7 @@ export const work: {
 } = {
   headline: 'Ali’s work before Ork AI Labs',
   intro:
-    'Ork AI Labs was formed in 2026. The work below is Ali’s, done before the company existed.',
+    'Ali Serag El-Din owns and manages Ork AI Labs, formed in 2026. The work below is his, done before the company existed.',
   items: [
     {
       name: 'Flow',
@@ -132,7 +132,7 @@ export const work: {
     },
     {
       name: 'Hackathons',
-      text: 'Judge or mentor at developer hackathons, including ETHDenver 2025, Protocol Labs’ PL Genesis in 2025, and ETHGlobal’s Agentic Ethereum 2025.',
+      text: 'Judge or mentor at developer hackathons, including three in 2025: ETHDenver, Protocol Labs’ PL Genesis and ETHGlobal’s Agentic Ethereum.',
       pattern: 'tables',
       sources: [],
     },
@@ -142,7 +142,7 @@ export const work: {
 export const about = {
   headline: 'Ali Serag El-Din',
   paragraphs: [
-    'Ali Serag El-Din is a software engineer and product builder. At Flow Foundation he was Developer Relations Lead for the Flow blockchain, responsible for documentation, developer tools, education and hackathons. He also founded CovidImpact and was technical architect of WeShield, two AI products.',
+    'Ali Serag El-Din is a software engineer and product builder. He was Developer Relations Lead for the Flow blockchain, founded CovidImpact and was technical architect of WeShield.',
     'He owns and manages Ork AI Labs LLC, a Texas company that builds AI and blockchain software platforms and the developer communities around them.',
   ],
 }
@@ -151,4 +151,4 @@ export const contact = { headline: 'Contact', line: 'General inquiries:' }
 
 export const footer = '© 2026 Ork AI Labs LLC, a Texas limited liability company. Cedar Park, Texas.'
 
-export const notFound = { line: 'This page does not exist.', link: 'Go to the Ork AI Labs home page' }
+export const notFound = { line: 'No orks here. This page does not exist.', link: 'Go to the Ork AI Labs home page' }

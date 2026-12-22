@@ -6,7 +6,7 @@ import './globals.css'
 const display = Bricolage_Grotesque({ subsets: ['latin'], axes: ['wdth', 'opsz'], variable: '--font-bricolage', display: 'swap' })
 const body = Instrument_Sans({ subsets: ['latin'], weight: ['400', '600'], variable: '--font-instrument', display: 'swap' })
 
-export const viewport: Viewport = { themeColor: '#eef1ec' }
+export const viewport: Viewport = { themeColor: '#16302a' }
 export const metadata: Metadata = {
   title: meta.title,
   description: meta.description,
