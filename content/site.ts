@@ -24,6 +24,18 @@ export const hero = {
   second: 'See what Ork does',
 }
 
+/** Customers and numbers of the companies the founder worked at. Not clients of Ork. */
+export const reach = {
+  line: 'Ork’s founder has worked inside the companies these names buy from and build on',
+  names: ['Disney', 'Microsoft', 'NBA', 'BMW', 'Red Bull', 'NFL', 'Porsche', 'Ticketmaster', 'Nestlé'],
+  stats: [
+    { n: '40M+', t: 'accounts on Flow' },
+    { n: '950M', t: 'transactions on Flow' },
+    { n: '$1B+', t: 'in NBA Top Shot sales' },
+    { n: '99 of 100', t: 'of the largest companies buy from SAP' },
+  ],
+}
+
 /** What brought the reader here, each tied to the service that answers it. */
 export const pains = {
   headline: 'Sound familiar?',
@@ -148,31 +160,31 @@ export const work: {
   items: { name: string; text: string; stats?: { n: string; t: string }[]; pattern: Pattern; sources: { label: string; url: string }[] }[]
 } = {
   headline: 'Where the muscle comes from.',
-  intro: 'Founder Ali Serag El-Din’s record, from before he opened Ork AI Labs in 2026.',
+  intro: 'Ork AI Labs opened in 2026. The numbers below come from what its founder, Ali Serag El-Din, worked on before that.',
   items: [
     {
-      name: 'Forged at SAP',
-      text: 'Ali worked on the machine learning inside SAP Analytics Cloud and built demos for enterprise names like Red Bull. Microsoft, BMW and Porsche use the platform. What SAP’s customers report from it:',
+      name: '99 of 100',
+      text: 'of the world’s largest companies are SAP customers. Ork’s founder worked on the machine learning inside SAP Analytics Cloud. What SAP’s customers report from it:',
       stats: [
-        { n: '25 to 5', t: 'days to forecast sales, Graphic Packaging' },
-        { n: '90%', t: 'less time on reports, Comfama' },
-        { n: '3,000', t: 'people using it at Porsche' },
+        { n: '25 to 5', t: 'days to forecast sales' },
+        { n: '90%', t: 'less time on reports' },
+        { n: '3,000', t: 'users at one carmaker' },
       ],
       pattern: 'streams',
       sources: [
+        { label: 'SAP', url: 'https://www.sap.com/about/company/corporate-factsheet.html' },
         { label: 'Graphic Packaging', url: 'https://blogs.sap.com/2019/06/04/drastically-reduce-sales-forecasting-time-by-over-5x-using-sap-analytics-cloud/' },
         { label: 'Comfama', url: 'https://www.sap.com/asset/dynamic/2023/11/fe211623-9b7e-0010-bca6-c68f7e60039b.html' },
         { label: 'Porsche', url: 'https://www.sap.com/canada/about/customer-stories/porsche.html' },
-        { label: 'Microsoft and BMW', url: 'https://news.sap.com/2025/12/sap-a-leader-gartner-magic-quadrant-financial-planning-software/' },
       ],
     },
     {
-      name: 'Loud at Flow',
-      text: 'The NBA, NFL, Disney and Ticketmaster all launched on Flow. Ali led developer relations, the job of getting developers to learn new tech and build on it.',
+      name: '40M+ accounts',
+      text: 'on Flow, the network where he led developer relations and got developers building. The NBA, NFL, Disney and Ticketmaster all launched there.',
       stats: [
-        { n: '40M+', t: 'accounts on the network' },
         { n: '950M', t: 'transactions by early 2026' },
         { n: '$1B+', t: 'in NBA Top Shot sales' },
+        { n: '15,000+', t: 'hackathon developers in 2023' },
       ],
       pattern: 'tables',
       sources: [
@@ -181,22 +193,26 @@ export const work: {
       ],
     },
     {
-      name: 'Top 3 in IBM’s Call for Code',
-      text: 'Ali founded CovidImpact in the first weeks of the pandemic: AI built to unlock $3B in relief for small businesses. IBM picked it as one of the top three COVID-19 solutions in May 2020, and it won its category at UNESCO’s CodeTheCurve.',
+      name: 'Built to unlock $3B',
+      text: 'in relief for small businesses. CovidImpact, the AI he founded in the first weeks of the pandemic, made IBM’s top three COVID-19 solutions in Call for Code and won its category at UNESCO’s CodeTheCurve.',
       pattern: 'pairs',
       sources: [
-        { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },
-        { label: 'TechRepublic', url: 'https://www.techrepublic.com/article/ibm-highlights-three-call-for-code-global-challenge-responses-to-fight-covid-19/' },
-        { label: 'The Next Web', url: 'https://thenextweb.com/neural/2020/05/07/ibms-call-for-code-showcases-promising-solutions-for-common-pandemic-problems/' },
         { label: 'Call for Code', url: 'https://www.callforcode.org/call-for-code-announces-top-three-covid-19-solutions-headed-to-development-pipeline-at-ibm-think' },
         { label: 'UNESCO', url: 'https://www.unesco.org/en/articles/winners-codethecurve-global-hackathon-find-innovative-solutions-covid-19-crisis' },
       ],
     },
     {
-      name: 'Trained to spot hate',
-      text: 'Hate speech hides in slang, jokes and code words. WeShield (formerly Hate Shield) is AI built to catch it, and disinformation too. Ali was its technical architect.',
+      name: 'Headlines on three continents',
+      text: 'CovidImpact made the news in Kazakhstan, India, Canada, the US and Europe.',
       pattern: 'shield',
-      sources: [],
+      sources: [
+        { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },
+        { label: 'TechRepublic', url: 'https://www.techrepublic.com/article/ibm-highlights-three-call-for-code-global-challenge-responses-to-fight-covid-19/' },
+        { label: 'The Next Web', url: 'https://thenextweb.com/neural/2020/05/07/ibms-call-for-code-showcases-promising-solutions-for-common-pandemic-problems/' },
+        { label: 'Voice of America', url: 'https://learningenglish.voanews.com/a/hackathon-winners-provide-solutions-for-fighting-covid-19/5408592.html' },
+        { label: 'The Economic Times', url: 'https://economictimes.indiatimes.com/tech/internet/covid-19-indian-team-among-3-chosen-for-ibms-call-for-code-challenge/articleshow/75573248.cms' },
+        { label: 'BCBusiness', url: 'https://www.bcbusiness.ca/UBC-grads-create-app-for-small-businesses-struggling-during-COVID-19' },
+      ],
     },
   ],
 }
@@ -204,7 +220,7 @@ export const work: {
 export const about = {
   headline: 'Who holds the leash.',
   paragraphs: [
-    'Ali Serag El-Din owns and manages Ork AI Labs LLC, a Texas company. He was in every fight above. He also feeds the ork.',
+    'Ali Serag El-Din owns and manages Ork AI Labs LLC, a Texas company. The fights above are his. He also feeds the ork.',
   ],
 }
 

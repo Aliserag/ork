@@ -206,3 +206,16 @@ nav[data-ink] { transition: opacity 180ms; }
 /* Numbers the proof stands on. */
 .stats dd { margin: 0; font: 800 clamp(1.75rem, 1.1rem + 1.7vw, 2.75rem)/1 var(--font-display); font-variation-settings: 'wdth' 82, 'opsz' 96; white-space: nowrap; }
 .stats dt { margin-top: 0.45rem; font-size: 0.9375rem; line-height: 1.35; color: var(--quiet); }
+
+/* The names, set in the site's own letters, rolling past like a convoy. */
+.names { display: flex; overflow: hidden; border-block: 1px solid #3d5a50; padding-block: 1.1rem; }
+.names ul { display: flex; flex: none; align-items: center; margin: 0; }
+.names li { display: flex; align-items: center; white-space: nowrap; font: 800 clamp(1.75rem, 1.1rem + 2.2vw, 3.25rem)/1 var(--font-display); font-variation-settings: 'wdth' 82, 'opsz' 96; }
+.names li::after { content: ''; width: 0.4em; height: 0.35em; margin-inline: 0.75em; background: #6fbf9b; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
+@media (prefers-reduced-motion: no-preference) { .names ul { animation: convoy 46s linear infinite; } .names:hover ul { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) { .names ul { flex: 1; flex-wrap: wrap; justify-content: center; row-gap: 0.6rem; } .names ul + ul { display: none; } }
+@keyframes convoy { to { transform: translateX(-100%); } }
+.stats.big dd { font-size: clamp(2.5rem, 1.4rem + 3.4vw, 4.75rem); }
+.stats.big dt { font-size: 1.0625rem; }
+/* The giant's wiring stops at the line, so nothing runs through the names. */
+.reach .solid { background: var(--color-moss); }

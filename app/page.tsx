@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL, MAILTO, about, contact, cta, diagram, footer, header, hero, steps, work } from '@/content/site'
+import { CONTACT_EMAIL, MAILTO, about, contact, cta, diagram, footer, header, hero, reach, steps, work } from '@/content/site'
 import { Living } from '@/components/Living'
 import { Wordmark } from '@/components/Mark'
 import { Teeth } from '@/components/Teeth'
@@ -34,6 +34,21 @@ export default function Page() {
             </div>
           </section>
       </div>
+
+      <section data-ground="moss" aria-label={reach.line} className="reach">
+        <div className="over">
+          <div className="wrap"><p className="text-[var(--quiet)]">{reach.line}</p></div>
+          <div className="solid mt-5 pb-16 lg:pb-20">
+          <div className="names">
+            <ul>{reach.names.map((n) => <li key={n}>{n}</li>)}</ul>
+            <ul aria-hidden="true">{reach.names.map((n) => <li key={n}>{n}</li>)}</ul>
+          </div>
+          <dl className="stats big wrap mt-10 grid grid-cols-2 gap-x-6 gap-y-8 lg:mt-14 lg:grid-cols-4">
+            {reach.stats.map((x) => <div key={x.n} className="flex flex-col-reverse justify-end"><dt>{x.t}</dt><dd>{x.n}</dd></div>)}
+          </dl>
+          </div>
+        </div>
+      </section>
 
       <Services />
 
