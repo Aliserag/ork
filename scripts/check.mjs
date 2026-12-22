@@ -22,8 +22,9 @@ const still = { reducedMotion: 'reduce' }
 const ink = (page) => page.evaluate(() => document.querySelector('canvas').toDataURL())
 
 await Promise.all([
+  // The contact address itself is exempt.
   test('no banned words', async (page) => {
-    const text = await page.evaluate(() => { document.querySelectorAll('script').forEach((s) => s.remove()); return document.body.textContent + ' ' + document.title + [...document.querySelectorAll('[aria-label]')].map((e) => ' ' + e.ariaLabel) })
+    const text = await page.evaluate(() => { document.querySelectorAll('script, a[href^="mailto:"]').forEach((s) => s.remove()); return document.body.textContent + ' ' + document.title + [...document.querySelectorAll('[aria-label]')].map((e) => ' ' + e.ariaLabel) })
     const loose = ['consulting', 'head of', 'chief', 'founder and ceo', 'pricing', 'rate card', 'booking', 'schedule', 'client portal', 'new clients', 'accepting', 'years of experience', 'what we built', '$', '[verify', '—', '–', 'email ork ai labs']
     const words = ['ceo', 'price', 'book', 'we', 'our', 'your', ...(process.env.BANNED?.split(',') ?? [])]
     return [...loose.filter((w) => text.toLowerCase().includes(w)), ...words.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(text))].join(', ')

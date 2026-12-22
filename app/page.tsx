@@ -87,8 +87,8 @@ export default function Page() {
           <div id="contact" className="pointer-events-none absolute inset-x-[36.5%] top-[50.5%] bottom-[28.5%] z-2 flex scroll-mt-[25rem] lg:scroll-mt-[28.5rem] flex-col items-center justify-center text-center *:pointer-events-auto">
             <h2 id="contact-title" className="section-title">{contact.headline}</h2>
             <p className="mt-2">{contact.line}</p>
-            <p className="max-w-full font-display text-[1.125rem] font-semibold lg:text-[1.25rem]">
-              <a href={`mailto:${CONTACT_EMAIL}`} data-bite className="break-words">{CONTACT_EMAIL}</a>
+            <p className="max-w-full font-display text-[1rem] font-semibold lg:text-[1.125rem]">
+              <a href={`mailto:${CONTACT_EMAIL}`} data-bite className="inline-block leading-tight">{CONTACT_EMAIL.split('@')[0]}<wbr />@{CONTACT_EMAIL.split('@')[1]}</a>
             </p>
           </div>
         </div>

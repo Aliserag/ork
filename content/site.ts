@@ -1,5 +1,5 @@
 // Every visible string on the site lives here.
-export const CONTACT_EMAIL = '[business email]'
+export const CONTACT_EMAIL = 'warchief@orkconsulting.com'
 
 export const company = {
   name: 'Ork AI Labs',
