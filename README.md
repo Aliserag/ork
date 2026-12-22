@@ -1,36 +1,23 @@
-# Studio
+# Ork AI Labs
 
-Studio is a [Tailwind UI](https://tailwindui.com) site template built using [Tailwind CSS](https://tailwindcss.com) and [Next.js](https://nextjs.org).
+One-page site. Next.js static export, TypeScript, Tailwind CSS v4.
 
-## Getting started
+## Commands
 
-To get started with this template, first install the npm dependencies:
+| Command | What it does |
+|---|---|
+| `npm run dev` | Local development |
+| `npm run build` | Production build into `out/`. Fails while `CONTACT_EMAIL` is a placeholder |
+| `npm run preview` | Builds and serves with the placeholder allowed |
+| `npm run check` | Acceptance checks against a served build (`URL`, default `http://localhost:4100`). Needs Playwright |
 
-```bash
-npm install
-```
+## Where things are
 
-Next, run the development server:
+- `content/site.ts`: every visible string.
+- `lib/network.ts`: the shape the cells take in each section. Pure, used by server and browser.
+- `lib/engine.ts`: canvas physics, input and drawing.
+- `public/ork/` and `lib/ork.ts`: the ork's painted parts (skull, jaw, eyes, roar) and how they fit together.
+- `lib/mark.ts`, `lib/teeth.ts`: the logo and the torn section edges.
+- `components/Network.tsx`: the server-drawn version, shown without JavaScript.
 
-```bash
-npm run dev
-```
-
-Finally, open [http://localhost:3000](http://localhost:3000) in your browser to view the website.
-
-## Customizing
-
-You can start editing this template by modifying the files in the `/src` folder. The site will auto-update as you edit these files.
-
-## License
-
-This site template is a commercial product and is licensed under the [Tailwind UI license](https://tailwindui.com/license).
-
-## Learn more
-
-To learn more about the technologies used in this site template, see the following resources:
-
-- [Tailwind CSS](https://tailwindcss.com/docs) - the official Tailwind CSS documentation
-- [Next.js](https://nextjs.org/docs) - the official Next.js documentation
-- [Framer Motion](https://www.framer.com/docs/) - the official Framer Motion documentation
-- [MDX](https://mdxjs.com/) - the official MDX documentation
+Motion stops when nothing is happening. With reduced motion on, shapes change instantly and nothing moves by itself.
