@@ -14,5 +14,7 @@ for (let k = 0; k < 64; k++) {
 }
 export const TEETH_W = 64 * PITCH
 export const teethPath = `polygon(${TEETH.map(([x, y]) => `${Math.round(x)}px ${Math.round(y)}px`).join(',')},${TEETH_W}px ${TEETH_H}px,${TEETH_W}px ${TEETH_H + 2}px,0px ${TEETH_H + 2}px)`
+/** The first and last edges bite much harder than the ones between. */
+export const teethScale = (n: number) => (n === 6 ? 2.6 : n === 1 ? 1.7 : 1)
 /** Each section starts at a different point along the row. */
 export const teethShift = (n: number) => -((n * 283) % (TEETH_W - 2600))

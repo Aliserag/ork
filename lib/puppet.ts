@@ -172,7 +172,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
         const side = k % 2 ? 1 : -1, far = life ** 0.6
         g.fillStyle = `rgba(201, 224, 214, ${0.34 * (1 - life)})`
         g.beginPath()
-        g.arc(200 + side * (26 + far * (70 + noise(k, 3) * 70)), 362 + drop - far * noise(k, 4) * 46, 6 + far * 26, 0, 7)
+        g.arc(200 + side * (26 + far * (70 + noise(k, 3) * 70)), (giant ? 448 : 356) + drop - far * noise(k, 4) * 46, 6 + far * 26, 0, 7)
         g.fill()
       }
     }
@@ -190,11 +190,40 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     p.drawImage(img, -(cx - rx - x) * k, -(cy - ry - y) * k)
     p.globalCompositeOperation = 'destination-in'
     p.scale(rx * k, ry * k)
-    const soft = p.createRadialGradient(1, 1, 0.6, 1, 1, 1)
-    soft.addColorStop(0, '#000'); soft.addColorStop(1, 'transparent')
-    p.fillStyle = soft
+    p.fillStyle = softEdge(p)
     p.fillRect(0, 0, 2, 2)
     return (jaws[name + kind] = c)
+  }
+
+  // Body without its head, plus the head moved, added together so the join never shows double.
+  const stage = document.createElement('canvas'), sg = stage.getContext('2d')!
+  const bodies: Record<string, HTMLCanvasElement> = {}
+  function turned(name: Part, q: number[], hx: number, hy: number) {
+    const img = art[name], [x, y, w, h] = ART[name], k = img.naturalWidth / w
+    const head = patchOf(name, q, 'head')
+    const left = (q[0] - q[2] - x) * k, up = (q[1] - q[3] - y) * k
+    if (!bodies[name]) {
+      const c = document.createElement('canvas')
+      c.width = img.naturalWidth; c.height = img.naturalHeight
+      const p = c.getContext('2d')!
+      p.drawImage(img, 0, 0)
+      p.globalCompositeOperation = 'destination-out'
+      p.translate(left, up)
+      p.scale(q[2] * k, q[3] * k)
+      p.fillStyle = softEdge(p)
+      p.fillRect(0, 0, 2, 2)
+      bodies[name] = c
+    }
+    stage.width = img.naturalWidth; stage.height = img.naturalHeight
+    sg.drawImage(bodies[name], 0, 0)
+    sg.globalCompositeOperation = 'lighter'
+    sg.drawImage(head, left + hx * k, up + hy * k)
+    g.drawImage(stage, x, y, w, h)
+  }
+  function softEdge(p: CanvasRenderingContext2D) {
+    const soft = p.createRadialGradient(1, 1, 0.6, 1, 1, 1)
+    soft.addColorStop(0, '#000'); soft.addColorStop(1, 'transparent')
+    return soft
   }
 
   const pulse = (a: number, from: number, to: number) => (a < from || a > to ? 0 : Math.sin(((a - from) / (to - from)) * Math.PI))
@@ -218,6 +247,7 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     }
     // The others throw their weight into it too.
     if (n === 1 && a >= 0) turn += pulse(a, 0, 0.5) * 0.05
+    if (n === 2 && a >= 0) turn -= 0.055 * Math.max(pulse(a, 0.12, 0.24), pulse(a, 0.3, 0.4), pulse(a, 0.42, 0.56), pulse(a, 0.66, 0.8))
     if (n === 4 && a >= 0) turn -= pulse(a, 0, 0.6) * 0.09
     if (n === 5 && a >= 0) turn += Math.sin(a * 19) * 0.03 * (1 - a)
     if (n === 6 && a >= 0) lunge = -pulse(a, 0, 0.55) * 5
@@ -225,10 +255,11 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     g.rotate(turn)
     g.scale(1 - m.breath * 0.004, 1 + m.breath * 0.022 + m.flash * 0.015)
     g.translate(-50 + m.ex * 0.12, -97 + (n === 6 ? lunge : 0))
-    part(name)
     // The head turns towards the cursor ahead of the shoulders.
     const hx = m.ex * 0.14, hy = m.ey * 0.16 - m.breath * 0.5
-    if (POSES[n - 1].head) { const q = POSES[n - 1].head!; g.drawImage(patchOf(name, q, 'head'), q[0] - q[2] + hx, q[1] - q[3] + hy, q[2] * 2, q[3] * 2) }
+    const q = POSES[n - 1].head
+    if (q) turned(name, q, hx, hy)
+    else part(name)
     const [sx, sy] = POSES[n - 1].head ? [hx, hy] : [0, 0]
     // The living eye: a glint that follows, and a lid.
     const eye = POSES[n - 1].eye
@@ -241,6 +272,13 @@ export function puppet(g: CanvasRenderingContext2D, art: Art) {
     g.drawImage(patch, jaw[0] - jaw[2] + sx + m.grind * 0.12, jaw[1] - jaw[3] + sy + heave, jaw[2] * 2, jaw[3] * 2)
     glow(lens[0] + sx + m.ex * 0.11, lens[1] + sy + m.ey * 0.11, 8 + m.heat * 3 + m.flash * 8, 0.35 + 0.12 * Math.sin(m.t * 2) + m.heat * 0.3 + m.flash * 0.6)
     glow(bulb[0], bulb[1], 5 + m.flash * 7, 0.35 + 0.35 * Math.max(0, Math.sin(m.t * 3)) + m.flash)
+    if (m.snort >= 0) for (let k = 0; k < 12; k++) {
+      const life = m.snort * 1.35 - (k % 6) * 0.06
+      if (life < 0 || life > 1) continue
+      const side = k % 2 ? 1 : -1, far = life ** 0.6
+      g.fillStyle = `rgba(150, 176, 164, ${0.42 * (1 - life)})`
+      g.beginPath(); g.arc(jaw[0] + side * (3 + far * (8 + noise(k, 3) * 8)), jaw[1] + 2 - far * noise(k, 4) * 6, 0.8 + far * 3.2, 0, 7); g.fill()
+    }
     if (m.flash > 0.2) bolt(bulb[0], bulb[1], m, 9, m.flash)
 
     if (n === 1) {

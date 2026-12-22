@@ -22,12 +22,13 @@ export function Progress() {
   useEffect(() => {
     const net = document.querySelector<HTMLElement>('#service-diagram .net')!
     net.dataset.state = String(state)
+    services.items.forEach((s, i) => document.getElementById(s.id)!.classList.toggle('now', i + 1 === Math.max(1, state)))
     net.querySelector('p')!.textContent = diagram.descriptions[state]
   }, [state])
 
   const current = Math.max(1, state)
   return (
-    <nav aria-label={services.headline} data-ink={SERVICE_GROUNDS[current - 1]} className="pointer-events-auto absolute right-3 rounded-full bg-[var(--ground)] px-1.5 py-2 xl:right-5">
+    <nav aria-label={services.headline} data-ink={SERVICE_GROUNDS[current - 1]} className="pointer-events-auto absolute right-3 xl:right-5">
       <ol className="flex w-11 flex-col">
         {services.items.map((s, i) => {
           const on = i + 1 === current

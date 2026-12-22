@@ -16,8 +16,8 @@ export function Services() {
             {i > 0 && <Teeth n={i + 7} />}
             <div className="wrap items-center lg:grid lg:grid-cols-12 lg:gap-8">
               <Network shape="service" state={i + 1} className={`service-still mx-auto mb-8 aspect-square service-phone max-w-[640px] lg:col-span-7 lg:row-start-1 lg:hidden ${i % 2 ? 'lg:col-start-1' : 'lg:col-start-6'}`} label={diagram.descriptions[i + 1]} />
-              <div className={`over lg:col-span-5 lg:row-start-1 ${i % 2 ? 'lg:col-start-8 min-[1024px]:max-[1500px]:pr-12' : 'lg:col-start-1'}`}>
-                <h3 className="name">{s.name}</h3>
+              <div className={`service-words over lg:col-span-5 lg:row-start-1 ${i % 2 ? 'lg:col-start-8 min-[1024px]:max-[1500px]:pr-12' : 'lg:col-start-1'}`}>
+                <h3 className={`name ${s.id === 'build' ? 'build-name' : ''}`}>{s.name}</h3>
                 <p className="mt-5 lead">{s.description}</p>
                 <p className="mt-5 "><strong className="font-semibold">{services.aimLabel}</strong> {s.aim}</p>
               </div>

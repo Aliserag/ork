@@ -2,7 +2,7 @@ import { diagram } from '@/content/site'
 import { LANES, N, NUT, RINGS, RING_R, SHIELD_BODY, SHIELD_EDGE, bend, build, hex, inShield, labelY, lookout, shieldBox, type Formation, type Shape } from './network'
 import { HEAD_C, HEAD_R, POSE } from './ork'
 import { puppet, type Art, type Mood } from './puppet'
-import { TEETH, TEETH_H, teethShift } from './teeth'
+import { TEETH, TEETH_H, teethScale, teethShift } from './teeth'
 
 type Ground = 'field' | 'moss' | 'green' | 'lichen'
 type Ink = { thread: string; tones: string[]; ground: string; label: string; alpha: number }
@@ -31,7 +31,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   const anchors = [...document.querySelectorAll<HTMLElement>('[data-net]')]
   const bands = [...document.querySelectorAll<HTMLElement>('[data-ground]')].map((el) => {
     const teeth = el.querySelector<HTMLElement>(':scope > [data-teeth]')
-    return { el, ink: INK[el.dataset.ground as Ground], shift: teeth ? teethShift(Number(teeth.dataset.teeth)) : null }
+    return { el, ink: INK[el.dataset.ground as Ground], shift: teeth ? teethShift(Number(teeth.dataset.teeth)) : null, big: teeth ? teethScale(Number(teeth.dataset.teeth)) : 1 }
   })
 
   // Positions are in page coordinates, so scrolling never adds lag.
@@ -68,6 +68,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   let cracks: { x: number; y: number; t: number; lines: [number, number][][]; shards: { x: number; y: number; vx: number; vy: number; s: number; a: number }[] }[] = []
   let pulses: { lane: number; t: number }[] = []
   let queue: { i: number; at: number }[] = []
+  let plateAt = 0, fresh = false // fresh: the cells are still on their way into a new section
   let raidAt = 0, swapAt = 0
   /** Hold everything still for a moment, so a hit lands. */
   const words = [...document.querySelectorAll<HTMLElement>('h1, h2, h3')]
@@ -92,6 +93,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
   const present = () => !!form && (form.core || shape === 'shield' || shape === 'tables')
   let peek = 0 // 0 hidden behind the shield, 1 looking over it
   let quirk = 0, quirkAt = 7, quirkT = -1 // now and then he snorts, grinds his jaw, or reads the headline
+  let lastMove = 0
   let gaze = { x: 0, y: 0, until: 0 } // where a finger last touched
   let blinkAt = 2.5, swayV = 0, lastX = 0
   let pose = 0, nextPose = 0, pop = -1 // which ork is on stage, and how far the swap has got
@@ -182,7 +184,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       }
     })
     mood.act = -1
-    nextPose = shape === 'service' ? Math.max(1, Number(best.dataset.state)) : 0
+    nextPose = shape === 'service' ? Math.max(1, Number(best.dataset.state)) : shape === 'rings' ? 2 : 0
     if (jump || !form.core || shape === 'mark') { pose = nextPose; pop = -1 }
     else if (nextPose !== pose) pop = 0
     if (jump) { mix = 1; landed = true; ring = form.ring; hang = 0 }
@@ -203,7 +205,9 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         x[i] = tx[0]; y[i] = ty[0]; r[i] = 0
       }
     }
-    calm = age = clock = 0
+    calm = age = clock = plateAt = hitAt = 0
+    fresh = moved && !jump
+    if (moved) peek = 1
   }
 
   function pick(px: number, py: number, reach = 16) {
@@ -275,8 +279,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (!form) return
     if (shape === 'streams') for (let l = 0; l < LANES; l++) pulses.push({ lane: l, t: -Math.abs(l - LANES / 2) * 0.02 })
     if (shape === 'shield') raid(px, py, 13)
-    if (shape === 'pairs' && form.cells.filter((c) => c.matched).length > N * 0.8) {
-      // All matched: tear the pairs apart so they can be made again.
+    if (shape === 'pairs' && !form.cells.some((c, i) => !c.matched && Math.hypot(x[i] - px, y[i] - py) < 420)) {
+      // Nothing left here to match: tear the pairs apart so they can be made again.
       form.cells.forEach((c, i) => { c.matched = false; drawn[i] = 0; c.tone = 1; vx[i] += (c.g ? 1 : -1) * (500 + ((i * 0.618) % 1) * 700); vy[i] += (((i * 0.414) % 1) - 0.5) * 700 })
       impact(12, 0.06)
     } else if (shape === 'pairs') {
@@ -284,7 +288,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       impact(9, 0.05)
     }
     if (shape === 'rings') for (let k = 0; k < RING_R.length; k++) spinV[k] += (k % 2 ? -1 : 1) * 3.2
-    if (shape === 'service') act()
+    if (pose && form.core) act()
     else if (form.core && shape !== 'mark') chomp()
     shake = Math.max(shake, 7)
     wave(px, py, 1.5)
@@ -366,7 +370,13 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     if (held < 0) return
     const v = Math.hypot(vx[held], vy[held])
     if (v > 2600) { vx[held] *= 2600 / v; vy[held] *= 2600 / v }
-    if (thrown && moved < 6 && shape === 'tables') {
+    if (thrown && moved < 6 && shape === 'tables' && held === 0) {
+      // The judge bangs the table.
+      mood.act = 0; mood.flash = 1; squash = 1
+      impact(12, 0.06)
+      wave(x[0], y[0], 1.8)
+      crack(x[0], y[0] + r[0], 1.4, r[0])
+    } else if (thrown && moved < 6 && shape === 'tables') {
       const i = held
       knock(i, bw / 2 - (x[i] - ax) || 1, bh / 2 - (y[i] - ay) || 1)
     } else if (thrown && v > 850 && form!.cells[held].r > 12) {
@@ -377,7 +387,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     }
     if (thrown) wave(x[held], y[held], clamp(v / 1400, 0.2, 1.6))
     // A plain click on the ork gets the whole bite; a throw goes straight to the slam.
-    if (roar) { roar = false; if (shape === 'service') { act(); mood.flash = 1; squash = 1 } else bite = moved < 6 ? 0 : 0.12 }
+    if (roar) { roar = false; if (pose) { act(); mood.flash = 1; squash = 1 } else bite = moved < 6 ? 0 : 0.12 }
     held = -1
     root.classList.remove('net-held')
   }
@@ -424,8 +434,9 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
           vx[e] -= (dx / d) * s * (hard ? 620 : 240); vy[e] -= (dy / d) * s * (hard ? 620 : 240)
           glow[e] = Math.max(glow[e], s)
         }
-        if (hard) {
-          // The whole plate rocks back.
+        if (hard && clock > plateAt) {
+          // The whole plate rocks back, once per volley.
+          plateAt = clock + 0.4
           for (let e = 0; e < SHIELD_BODY; e++) { vx[e] -= (dx / d) * 130; vy[e] -= (dy / d) * 130 }
           mood.flash = 1
           impact(6, 0.035)
@@ -433,12 +444,13 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       }
     } else if (shape === 'tables' && clock > swapAt && mix === 1) {
       const tables = hubs()
+      const span = (i: number) => cells[i].r / (cells[i].g ? 0.3 : 0.62)
       const away = (i: number) => Math.hypot(x[i] - tx[i], y[i] - ty[i]) > 36
       for (const a of tables) for (const o of tables) {
         if (a === o || !away(a) || clock <= swapAt) continue
         const dx = x[o] - x[a], dy = y[o] - y[a], d = Math.hypot(dx, dy) || 1
-        // A hub is 0.3 of its table's radius.
-        if (d > ((cells[a].r + cells[o].r) / 0.3) * 0.72) continue
+        // How far each table reaches, from the size of its hub.
+        if (d > (span(a) + span(o)) * 0.72) continue
         const ma = cells[a].r, mo = cells[o].r, push = 900
         if (a !== held) { vx[a] = -(dx / d) * push * (mo / (ma + mo)); vy[a] = -(dy / d) * push * (mo / (ma + mo)) }
         if (o !== held) { vx[o] = (dx / d) * push * (ma / (ma + mo)) * 1.3; vy[o] = (dy / d) * push * (ma / (ma + mo)) * 1.3 }
@@ -503,6 +515,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     // The new shape hits home.
     if (!landed && mix > 0.72) {
       landed = true
+      fresh = false
       demoAt = clock + 0.6
       shake = Math.max(shake, shape === 'mark' ? 9 : 4)
       if (shape === 'service') act()
@@ -536,7 +549,12 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       if (lunge < strike) {
         zoom += (0.94 - zoom) * Math.min(1, dt * 18)
         jaw += (1 - jaw) * Math.min(1, dt * 24)
-        if (strike > 1 && lunge > 0.15) { shake = Math.max(shake, 6); burst = Math.max(burst, 0.12) }
+        if (strike > 1) {
+          // The third hit: everything winds up at once.
+          const wind = lunge / strike
+          shake = Math.max(shake, 3 + wind * 13); burst = Math.max(burst, wind * 0.25)
+          mood.flash = Math.max(mood.flash, wind * 0.8); mood.heat = 1
+        }
       } else if (lunge < strike + 0.07) { zoom = 0.94 + 0.2 * ((lunge - strike) / 0.07); jaw = Math.max(0, jaw - dt / 0.05) }
       else if (was < strike + 0.07) {
         zoom = 1.14; jaw = 0; anger = mood.flash = 1; sated = 0.9; burst = 0.6 + angry.length * 0.35
@@ -601,10 +619,15 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     const cross = bite >= 0.25 || sated > 0.35 ? 1 : roar ? 0.6 : 0
     anger += (cross - anger) * Math.min(1, dt * 14)
     if (anger < 0.004 && !cross) anger = 0
+    // The next torn edge is climbing towards him, and he has seen it.
+    const floor = shape === 'service' ? document.querySelector('article.now')?.getBoundingClientRect().bottom : undefined
+    const dread = floor === undefined || W < 1024 ? 0 : clamp((innerHeight * 0.98 - floor) / (innerHeight * 0.3), 0, 1)
+    if (dread > 0.2) mood.flash = Math.max(mood.flash, dread * 0.3)
     const locked = shape === 'mark' && bitten
     const seen = inside ? { x: mx, y: my } : performance.now() < gaze.until ? gaze : null
-    const lookX = shape === 'shield' ? ex : seen && !locked ? clamp((seen.x - x[0]) / 45, -8, 8) : quirk === 3 && quirkT >= 0 ? -8 : 0
-    const lookY = shape === 'shield' ? ey : locked ? 3 : seen ? clamp((seen.y - y[0]) / 80, -3, 3.5) : clamp(velocity / 700, -3, 3)
+    const glance = quirk === 3 && quirkT >= 0 && shape !== 'shield'
+    const lookX = shape === 'shield' || glance ? ex : seen && !locked ? clamp((seen.x - x[0]) / 45, -8, 8) : 0
+    const lookY = shape === 'shield' || glance ? ey : dread > 0 && !inside ? 4 * dread : locked ? 3 : seen ? clamp((seen.y - y[0]) / 80, -3, 3.5) : clamp(velocity / 700, -3, 3)
     ex += (lookX - ex) * Math.min(1, dt * 14)
     ey += (lookY - ey) * Math.min(1, dt * 14)
     tilt += ((held === 0 ? clamp(vx[0] / 2600, -0.3, 0.3) : 0) - tilt) * Math.min(1, dt * 12)
@@ -652,7 +675,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         const core = i === 0 && form!.core
         const R = core ? r[0] * 0.95 : c.r * 1.6
         const x0 = core ? scrollX + R : ax + R, x1 = core ? scrollX + W - R : ax + bw - R
-        const y0 = core ? scrollY + R : ay + R, y1 = core ? scrollY + innerHeight - R : ay + bh - R
+        const y0 = core ? scrollY + R : ay + R, y1 = core ? scrollY + innerHeight - r[0] * 1.2 : ay + bh - R
         x[i] += vx[i] * dt; y[i] += vy[i] * dt
         const hitX = x[i] < x0 ? -1 : x[i] > x1 ? 1 : 0
         const hitY = y[i] < y0 ? -1 : y[i] > y1 ? 1 : 0
@@ -735,6 +758,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     const cells = form!.cells
     const at = (t: number) => was < t && now >= t
     if (pose === 1) {
+      if (at(0.06)) { squash = 1; mood.flash = 0.8; burst = Math.max(burst, 0.7); impact(12, 0.05); wave(x[0], y[0], 1.6) } // he snaps the plan open
       // The scan carries on past the page and picks out every node.
       const line = ay + bh * (0.1 + now * 0.9)
       for (let i = 1; i < N; i++) if (r[i] > 0.5 && Math.abs(y[i] - line) < 16) glow[i] = 1
@@ -759,6 +783,13 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     } else if (pose === 4) {
       for (const t of [0.04, 0.2, 0.36]) if (at(t)) { const [px, py] = spot(18, 20); wave(px, py, 1.5); shake = Math.max(shake, 7); mood.flash = Math.max(mood.flash, 0.6) }
     } else if (pose === 5) {
+      if (at(0.1)) {
+        // The manual slams, and pages fly.
+        const [px, py] = spot(66, 52)
+        squash = 1; mood.flash = 1; burst = Math.max(burst, 0.5)
+        impact(13, 0.06)
+        cracks.push({ x: px, y: py, t: 0, lines: [], shards: Array.from({ length: 16 }, (_, k) => ({ x: px + (Math.random() - 0.5) * r[0] * 0.7, y: py, vx: (Math.random() - 0.5) * 700, vy: -380 - Math.random() * 520, s: 7 + Math.random() * 7, a: k })) })
+      }
       // Light passes from the manual to the team, one at a time.
       for (let i = 1; i < N; i++) if (r[i] > 0.5) { const d = Math.hypot(x[i] - x[0], y[i] - y[0]) / (bh * 0.5); if (d > was * 1.3 && d <= now * 1.3) glow[i] = 1 }
     } else if (pose === 6) {
@@ -781,28 +812,30 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     const b = (mood.t - blinkAt) / 0.16
     mood.blink = b > 0 && b < 1 ? Math.sin(b * Math.PI) : 0
     // Left alone, he finds something to do.
-    if (quirkT < 0 && mood.t > quirkAt && !inside && form!.core) { quirk = 1 + Math.floor(Math.random() * 3); quirkT = 0 }
+    if (quirkT < 0 && mood.t > quirkAt && (!inside || performance.now() - lastMove > 5000) && form!.core && held < 0) { quirk = 1 + Math.floor(Math.random() * 3); quirkT = 0 }
     if (quirkT >= 0) {
       quirkT += dt
+      const aside = pose && pose % 2 === 0 && shape === 'service' ? 8 : -8 // towards the words
       const long = quirk === 3 ? 1.6 : 1
       mood.snort = quirk === 1 && quirkT < 1 ? quirkT : -1
       mood.grind = quirk === 2 ? Math.sin(quirkT * 16) * 7 * Math.sin((Math.min(1, quirkT) * Math.PI)) : 0
       if (quirk === 1 && quirkT < 0.12) mood.flash = Math.max(mood.flash, 0.45)
-      if (quirk === 3) { ex += ((quirkT < 1.2 ? -8 : 0) - ex) * Math.min(1, dt * 9); ey += ((quirkT < 1.2 ? -1.5 : 0) - ey) * Math.min(1, dt * 9) }
+      if (quirk === 3) { ex += ((quirkT < 1.2 ? aside : 0) - ex) * Math.min(1, dt * 9); ey += ((quirkT < 1.2 ? -1.5 : 0) - ey) * Math.min(1, dt * 9) }
       if (quirkT > long) { quirkT = -1; quirkAt = mood.t + 6 + Math.random() * 6; mood.snort = -1; mood.grind = 0 }
     }
     if (shape === 'mark' && bitten) {
       // The address is in his mouth and he is straining not to bite.
       mood.heat += (1 - mood.heat) * Math.min(1, dt * 8)
-      mood.flash = Math.max(mood.flash, 0.22 + 0.18 * Math.sin(mood.t * 11))
-      mood.grind = Math.sin(mood.t * 47) * 1.3
+      mood.flash = Math.max(mood.flash, 0.42 + 0.3 * Math.sin(mood.t * 11))
+      mood.grind = Math.sin(mood.t * 47) * 2.8
+      shake = Math.max(shake, 1.6)
     } else if (quirkT < 0) mood.grind = 0
     // The antenna whips with every move of the head.
     const v = clamp((me.x - lastX) / dt, -1500, 1500)
     lastX = me.x
     if (shape === 'shield') {
       // He ducks when something hits the plate or a hand comes near.
-      const up = mix > 0.9 && near < 0.45 && mood.flash < 0.25 ? 1 : 0
+      const up = near < 0.45 && mood.flash < 0.25 ? 1 : 0
       peek += (up - peek) * Math.min(1, dt * (up ? 5 : 22))
       const look = Math.min(1, dt * 10)
       ex += ((inside ? clamp((mx - me.x) / 60, -6, 6) : Math.sin(mood.t * 0.7) * 5) - ex) * look
@@ -821,11 +854,12 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     g!.save()
     g!.translate(me.x, me.y)
     g!.rotate(tilt + (pop >= 0 ? clamp((tx[0] - x[0]) / 1800, -0.35, 0.35) : 0))
-    if (pose && !giant) {
+    const role = shape === 'tables' ? 5 : pose // at the hackathons he is the judge
+    if (role && !giant && shape !== 'shield') {
       const k = ((POSE * r[0]) / 100) * size
       g!.scale(k * (1 + squash * 0.07), k * (1 - squash * 0.09))
       g!.translate(-50, -50 + squash * 5)
-      const done = ork.pose(pose, mood)
+      const done = ork.pose(role, mood)
       g!.restore()
       if (done) return
       g!.save()
@@ -860,10 +894,18 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       g.clip()
     }
     g.clearRect(0, 0, W, H)
+    const home = fresh ? anchor?.closest<HTMLElement>('[data-ground]')?.getBoundingClientRect() : null
+    if (home) {
+      // Until they settle, cells keep to their own section and off the words of the last one.
+      g.beginPath()
+      g.rect(0, home.top + scrollY - top, W, home.height)
+      g.clip()
+    }
     if (W < 1024 && (shape === 'service' || shape === 'hero')) {
       // On a phone the words are right below, so nothing may spill onto them.
       g.beginPath()
-      g.rect(0, 0, W, ay + bh + 6 - top)
+      const from = shape === 'hero' ? ay - 10 - top : 0
+      g.rect(0, from, W, ay + bh + 6 - top - from)
       g.clip()
     }
     const fade = still.matches ? 1 : Math.max(0, (mix - 0.35) / 0.65)
@@ -881,17 +923,17 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
       g.moveTo(x[p], y[p])
       g.quadraticCurveTo(ux, uy, ux + (wx - ux) * t, uy + (wy - uy) * t)
     }
-    for (const { el, ink, shift } of bands) {
+    for (const { el, ink, shift, big } of bands) {
       const b = el.getBoundingClientRect()
       const y0 = b.top + scrollY - top
-      if (y0 > H + TEETH_H || y0 + b.height < 0) continue
+      if (y0 > H + TEETH_H * big || y0 + b.height < 0) continue
       g.save()
       g.beginPath()
       if (shift === null) g.rect(0, y0, W, b.height)
       else {
         g.moveTo(0, y0 + b.height)
         g.lineTo(0, y0)
-        for (const [px, py] of TEETH) { const sx = px + shift; if (sx > -80 && sx < W + 80) g.lineTo(sx, y0 + 1 - TEETH_H + py) }
+        for (const [px, py] of TEETH) { const sx = px * big + shift; if (sx > -200 && sx < W + 200) g.lineTo(sx, y0 + 1 + (py - TEETH_H) * big) }
         g.lineTo(W, y0)
         g.lineTo(W, y0 + b.height)
       }
@@ -948,8 +990,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
 
       if (shape === 'shield') {
         // He keeps watch from behind the plate.
-        if (peek > 0.01 || still.matches) drawHead()
-        g.fillStyle = ink.ground
+        if (landed && (peek > 0.01 || still.matches)) drawHead()
+        g.fillStyle = landed ? ink.ground : 'transparent'
         g.beginPath()
         for (let i = 0; i < SHIELD_EDGE; i++) i ? g.lineTo(x[i], y[i]) : g.moveTo(x[i], y[i])
         g.fill()
@@ -998,7 +1040,8 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
         g.textBaseline = 'middle'
         g.textAlign = 'center'
         for (const l of labels) {
-          const lx = x[l.i], ly = y[l.i] + labelY(l) 
+          const half = g.measureText(diagram.labels[l.key]).width / 2 + 8
+          const lx = clamp(x[l.i], half, W - half), ly = y[l.i] + labelY(l) 
           g.strokeStyle = ink.ground
           g.lineWidth = 9
           g.lineJoin = 'round'
@@ -1048,6 +1091,16 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
 
       g.restore()
     }
+    if (W < 1024 && (shape === 'service' || shape === 'hero')) {
+      // Fade out just above the words instead of stopping at a line.
+      const end = ay + bh + 6 - top, fade = g.createLinearGradient(0, end - 46, 0, end)
+      fade.addColorStop(0, 'rgba(0, 0, 0, 0)')
+      fade.addColorStop(1, '#000')
+      g.globalCompositeOperation = 'destination-out'
+      g.fillStyle = fade
+      g.fillRect(0, end - 46, W, 48)
+      g.globalCompositeOperation = 'source-over'
+    }
     g.restore()
     g.globalAlpha = 1
   }
@@ -1096,7 +1149,7 @@ export function startNetwork(canvas: HTMLCanvasElement, art: Art) {
     grab(i)
     mx = hx; my = hy
   }
-  const at = (e: PointerEvent) => { cx = e.clientX; cy = e.clientY; mx = e.pageX; my = e.pageY }
+  const at = (e: PointerEvent) => { lastMove = performance.now(); cx = e.clientX; cy = e.clientY; mx = e.pageX; my = e.pageY }
   const move = (e: PointerEvent) => {
     const dx = e.pageX - mx, dy = e.pageY - my
     at(e)

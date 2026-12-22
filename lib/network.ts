@@ -111,6 +111,7 @@ const CROWD = [1, 2, 4, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 22, 20, 23]
 /** Services: states 0 to 6. The ork stands in the middle; each new node grows its own fan of cells. */
 function service(f: Formation, w: number, h: number, state: number) {
   const wide = state >= 6
+  const small = Math.min(w, h) < 520
   const early = state < 4
   const angle: number[] = []
   const at = (i: number, r: number, deg: number, extra: Partial<Cell>) => {
@@ -146,7 +147,7 @@ function service(f: Formation, w: number, h: number, state: number) {
     const on = host < PROTO || (host < DEV ? state >= 2 : state >= 4)
     if (!on ) { Object.assign(c, { x: 300, y: 300, r: 0, p: 0 }); continue }
     const n = (count[host] = (count[host] ?? 0) + 1)
-    if (n > (trained && host < PROTO ? 26 : wide ? 8 : 11)) { Object.assign(c, { x: f.cells[host].x, y: f.cells[host].y, r: 0, p: 0 }); continue }
+    if (n > (trained && host < PROTO ? (small ? 12 : 26) : wide ? 8 : 11)) { Object.assign(c, { x: f.cells[host].x, y: f.cells[host].y, r: 0, p: 0 }); continue }
     const base = f.cells[host]
     const spread = host < PROTO ? (trained ? 0.92 : 1.4) : host < DEV ? 1.25 : wide ? 1.35 : 1.2
     const a = angle[host] + (((n * 0.618) % 1) - 0.5) * 2 * spread
@@ -171,17 +172,22 @@ function service(f: Formation, w: number, h: number, state: number) {
   label(0, 'platform', true, state === 1)
   if (state !== 4 && state !== 6) label(TEAM + 2, 'team', false, state === 1 || trained)
   if (state === 2) label(PROTO + 1, 'prototype', false, true)
-  if (state === 3) label(PROTO, 'shipped', false, true)
+  if (state === 3) label(small ? PROTO + 1 : PROTO, 'shipped', false, true)
   if (state === 4) { label(DEV + 6, 'outside', true, true); label(DEV + 1, 'partner', false, true) }
   if (wide) label(DEV + 14, 'builder', true, true)
   // Nothing may sit under a label.
-  for (const l of f.labels) for (let i = FILL; i < N; i++) {
-    const c = f.cells[i]
-    const b = f.cells[l.i]
-    if (Math.abs(c.x - b.x) < 56 && Math.abs(c.y - b.y - labelY(l)) < 14) c.r = 0
+  for (let i = FILL; i < N; i++) {
+    const c = f.cells[i], q = f.cells[c.p]
+    if (!c.r) continue
+    const under = f.labels.some((l) => {
+      const b = f.cells[l.i], ly = b.y + labelY(l)
+      for (let t = 0; t <= 1; t += 0.25) if (Math.abs(c.x + (q.x - c.x) * t - b.x) < 60 && Math.abs(c.y + (q.y - c.y) * t - ly) < 15) return true
+      return false
+    })
+    if (under || (c.p >= FILL && !q.r)) c.r = 0
   }
   // The view pulls back as the platform grows.
-  fit(f, w, h, early ? 1.13 : 1)
+  fit(f, w, h, early ? (small ? 1.04 : 1.13) : 1)
 }
 
 export const LANES = 16
@@ -308,7 +314,7 @@ function tables(f: Formation, w: number, h: number) {
     const R = unit * Math.sqrt(n)
     const x = w * px
     const y = h * py
-    Object.assign(f.cells[i++], { x, y, r: R * (g ? 0.3 : 0.42), p: -1, tone: 2, g })
+    Object.assign(f.cells[i++], { x, y, r: R * (g ? 0.3 : 0.62), p: -1, tone: 2, g })
     const rows = n > 60 ? 3 : n > 30 ? 2 : 1
     const share = [[1], [0.4, 0.6], [0.24, 0.34, 0.42]][rows - 1]
     let left = n - 1
@@ -317,7 +323,7 @@ function tables(f: Formation, w: number, h: number) {
       const seats = q === rows - 1 ? left : Math.round((n - 1) * share[q])
       left -= seats
       const line: number[] = []
-      const d = R * (rows === 1 ? 0.72 : 0.54 + (0.46 * q) / (rows - 1))
+      const d = R * (!g ? 0.8 + 0.13 * q : rows === 1 ? 0.72 : 0.54 + (0.46 * q) / (rows - 1))
       for (let k = 0; k < seats; k++) {
         const a = (k / seats) * TAU + g + q * 0.2
         const c = f.cells[i]
