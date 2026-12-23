@@ -29,28 +29,13 @@ export const hero = {
 
 /** Customers and numbers of the companies the people here worked at. Not clients of the lab. */
 export const reach = {
-  line: 'Before the lab, we worked at SAP and Flow. These names use one or the other.',
+  label: 'SAP and Flow in names and numbers',
   names: ['Disney', 'Microsoft', 'NBA', 'BMW', 'Red Bull', 'NFL', 'Porsche', 'Ticketmaster', 'Nestlé'],
   stats: [
     { n: '40M+', t: 'accounts on Flow' },
     { n: '950M', t: 'transactions on Flow' },
     { n: '$1B+', t: 'in NBA Top Shot sales' },
     { n: '99', t: 'of the world’s 100 largest companies buy from SAP' },
-  ],
-}
-
-/** What brought the reader here, each tied to the service that answers it. */
-export const pains = {
-  headline: 'Sound familiar?',
-  items: [
-    { text: 'The AI pilot has been “almost ready” since spring.', to: 'build', answer: 'Ship it' },
-    { text: 'Everyone has a license. Nobody uses it.', to: 'upskilling', answer: 'Make your team dangerous' },
-    { text: 'The LLM bill doubled and finance has questions.', to: 'build', answer: 'Cut the bill' },
-    { text: 'ChatGPT keeps recommending your competitor.', to: 'developer-relations', answer: 'Get named by ChatGPT' },
-    { text: 'Your team’s emails have started to “delve”.', to: 'upskilling', answer: 'Kill the slop' },
-    { text: 'The demo was magic until it met your data.', to: 'prototyping', answer: 'Prove it on your own data' },
-    { text: 'Nobody remembers why half the roadmap is on the roadmap.', to: 'strategy', answer: 'Find the gap worth building' },
-    { text: 'Traffic died the day after launch.', to: 'growth', answer: 'Launch it loud' },
   ],
 }
 
@@ -202,7 +187,7 @@ export const work: {
     },
     {
       name: '99 of 100',
-      text: 'of the world’s largest companies are SAP customers. We worked on the machine learning inside SAP Analytics Cloud. What SAP’s customers report from it:',
+      text: 'of the world’s largest companies use SAP. So do Microsoft, BMW, Porsche, Nestlé and Red Bull. We worked on the machine learning inside SAP Analytics Cloud. What SAP’s customers report from it:',
       stats: [
         { n: '25 to 5', t: 'days to forecast sales' },
         { n: '90%', t: 'less time on reports' },

@@ -36,10 +36,9 @@ export default function Page() {
           </section>
       </div>
 
-      <section data-ground="moss" aria-label={reach.line} className="reach">
+      <section data-ground="moss" aria-label={reach.label} className="reach">
         <div className="over">
-          <div className="wrap"><p className="text-[var(--quiet)]">{reach.line}</p></div>
-          <div className="solid mt-5 pb-16 lg:pb-20">
+          <div className="solid pb-16 lg:pb-20">
           <div className="names">
             <ul>{reach.names.map((n) => <li key={n}>{n}</li>)}</ul>
             <ul aria-hidden="true">{reach.names.map((n) => <li key={n}>{n}</li>)}</ul>

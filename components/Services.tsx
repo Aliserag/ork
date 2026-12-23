@@ -1,5 +1,4 @@
-import { SERVICE_GROUNDS, diagram, mail, pains, services } from '@/content/site'
-import { pages } from '@/content/pages'
+import { SERVICE_GROUNDS, diagram, mail, services } from '@/content/site'
 import { Network } from './Network'
 import { Progress } from './Progress'
 import { Teeth } from './Teeth'
@@ -9,12 +8,6 @@ export function Services() {
   return (
     <section aria-labelledby="services-title">
       <div data-ground="field" className="pt-20 pb-2 lg:pt-28">
-        <div className="wrap over mb-24 lg:mb-36">
-          <h2 className="section-title">{pains.headline}</h2>
-          <ul className="pains mt-8 lg:mt-12">
-            {pains.items.map((p) => <li key={p.text}><a href={`#${p.to}`} className="plain"><span>{p.text}</span> <span className="answer">{p.answer}</span></a></li>)}
-          </ul>
-        </div>
         <div className="wrap over"><h2 id="services-title" className="section-title max-w-[20ch]">{services.headline}</h2></div>
       </div>
       <div className="relative">
@@ -33,7 +26,6 @@ export function Services() {
                   <a href={mail(s.act)} className="plain button small">{s.act}</a>
                   {'also' in s && s.also && <a href={mail(s.also)} className="plain button small">{s.also}</a>}
                 </p>
-                <p className="mt-4 flex flex-wrap gap-x-5 text-[0.9375rem]">{pages.filter((p) => p.service === s.id).map((p) => <a key={p.slug} href={`/${p.slug}`}>{p.nav}</a>)}</p>
               </div>
             </div>
           </article>
