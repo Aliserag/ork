@@ -88,7 +88,6 @@ export const services = {
       description:
         'The last 10 percent is the hard part. We get into the code with your engineers and drag your product over the line. Then we go after the LLM bill.',
       gets: ['AI features, agents and automations, live and in use', 'Your LLM bill split by feature and attacked, with quality tested before and after', 'A log of every run, so your engineers can check our work'],
-      stat: { text: 'Anthropic’s own list prices: up to 90% off repeated input, 50% off batch jobs.', source: 'Anthropic docs', url: 'https://platform.claude.com/docs/en/build-with-claude/prompt-caching' },
       act: 'Get mine shipped',
       also: 'Cut my LLM bill',
     },
