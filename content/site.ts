@@ -26,13 +26,13 @@ export const hero = {
 
 /** Customers and numbers of the companies the people here worked at. Not clients of the lab. */
 export const reach = {
-  line: 'We’ve worked inside the companies these names buy from and build on',
+  line: 'Before the lab, we worked at SAP and Flow. These names use one or the other.',
   names: ['Disney', 'Microsoft', 'NBA', 'BMW', 'Red Bull', 'NFL', 'Porsche', 'Ticketmaster', 'Nestlé'],
   stats: [
     { n: '40M+', t: 'accounts on Flow' },
     { n: '950M', t: 'transactions on Flow' },
     { n: '$1B+', t: 'in NBA Top Shot sales' },
-    { n: '99 of 100', t: 'of the largest companies buy from SAP' },
+    { n: '99', t: 'of the world’s 100 largest companies buy from SAP' },
   ],
 }
 
@@ -160,11 +160,11 @@ export const work: {
   items: { name: string; text: string; stats?: { n: string; t: string }[]; pattern: Pattern; sources: { label: string; url: string }[] }[]
 } = {
   headline: 'Award‑winning AI R&D.',
-  intro: 'Two AI wins in 2026, plus what we worked on at SAP and Flow. Most of it came before the lab, which opened in 2026.',
+  intro: 'Two AI wins in 2026, plus our earlier work at SAP and Flow, from before the lab opened.',
   items: [
     {
       name: '1st of 32',
-      text: 'at the Harvest Anti-Muslim Hate Hackathon. Rancor is our eval and benchmark for discrimination in AI. It shows which models fail, and publishes every answer so you can check.',
+      text: 'at the Harvest Anti-Muslim Hate Hackathon. Rancor is our eval and benchmark for discrimination in AI. It shows where five major models fail, and publishes every answer so you can check.',
       stats: [
         { n: '337', t: 'test prompts' },
         { n: '5', t: 'major AI models' },
@@ -177,8 +177,8 @@ export const work: {
       ],
     },
     {
-      name: '9 winners, 354 entries',
-      text: 'and OpenBook was one of the nine picked by The Graph at ETHOnline 2026, where it also made the finals. It’s a marketplace where AI agents buy data with crypto, and a smart contract refunds them if it’s stale.',
+      name: '1 of 9 winners',
+      text: 'OpenBook is a marketplace built for AI agents, who pay for data in crypto. If the data is stale, a smart contract sends the money back. The Graph picked it from 354 entries in its ETHOnline 2026 tracks, and it made the finals too.',
       pattern: 'pairs',
       sources: [
         { label: 'The Graph, 2026', url: 'https://thegraph.com/blog/q3-2026-in-review/' },
@@ -187,7 +187,7 @@ export const work: {
     },
     {
       name: '40M+ accounts',
-      text: 'on Flow, the network where we led developer relations and got developers building. The NBA, NFL, Disney and Ticketmaster all launched there.',
+      text: 'on Flow, the network where we led developer relations. The NBA, NFL, Disney and Ticketmaster all launched there.',
       stats: [
         { n: '950M', t: 'transactions by early 2026' },
         { n: '$1B+', t: 'in NBA Top Shot sales' },
@@ -227,7 +227,7 @@ export const about = {
 
 /** One older win, kept to a line. */
 export const earlier = {
-  text: 'In 2020 we started CovidImpact, AI built to unlock $3B in relief for small businesses. It made the top three COVID‑19 solutions in IBM’s Call for Code.',
+  text: 'Before the lab, in 2020, Ali started CovidImpact, AI built to unlock $3B in relief for small businesses. It made the top three COVID‑19 solutions in IBM’s Call for Code.',
   sources: [
     { label: 'Call for Code', url: 'https://www.callforcode.org/call-for-code-announces-top-three-covid-19-solutions-headed-to-development-pipeline-at-ibm-think' },
     { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },

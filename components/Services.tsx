@@ -18,7 +18,7 @@ export function Services() {
       </div>
       <div className="relative">
         {services.items.map((s, i) => (
-          <article key={s.id} id={s.id} data-ground={SERVICE_GROUNDS[i]} className="flex flex-col justify-center pt-10 pb-20 lg:min-h-[108vh] lg:py-0 first:lg:min-h-[96vh]">
+          <article key={s.id} id={s.id} data-ground={SERVICE_GROUNDS[i]} className="flex flex-col justify-center pt-10 pb-20 lg:min-h-[108vh] lg:py-24 first:lg:min-h-[96vh]">
             {i > 0 && <Teeth n={i + 7} />}
             <div className="wrap items-center lg:grid lg:grid-cols-12 lg:gap-8">
               <Network shape="service" state={i + 1} className={`service-still mx-auto mb-8 aspect-square service-phone max-w-[640px] lg:col-span-7 lg:row-start-1 lg:hidden ${i % 2 ? 'lg:col-start-1' : 'lg:col-start-6'}`} label={diagram.descriptions[i + 1]} />

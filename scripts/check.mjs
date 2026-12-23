@@ -89,6 +89,17 @@ await Promise.all([
     await page.waitForTimeout(2300)
     return (await page.locator('.waaagh').count()) > 0 && 'never leaves'
   }),
+  test('service buttons stay reachable in a short laptop window', async (page) => {
+    for (const h of [600, 650, 768]) {
+      await page.setViewportSize({ width: 1366, height: h })
+      for (const id of ['strategy', 'prototyping', 'build', 'developer-relations', 'upskilling', 'growth']) {
+        await page.locator(`#${id} .button`).last().evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+        await page.waitForTimeout(250)
+        const ok = await page.locator(`#${id} .button`).last().evaluate((e) => { const q = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2)) })
+        if (!ok) return `${id} at ${h}`
+      }
+    }
+  }),
   test('keyboard reaches every link with a visible ring', async (page) => {
     const total = await page.locator('a').count()
     const seen = new Set()
