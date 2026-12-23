@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "node scripts/guard.mjs && next build",
     "preview": "ORK_PREVIEW=1 npm run build && serve out",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "check:seo": "node scripts/check-seo.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",

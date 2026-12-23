@@ -1,4 +1,5 @@
-import { CONTACT_EMAIL, MAILTO, about, contact, cta, diagram, earlier, footer, header, hero, reach, steps, work } from '@/content/site'
+import { CONTACT_EMAIL, MAILTO, about, contact, cta, diagram, earlier, footer, footerNav, header, hero, reach, steps, work } from '@/content/site'
+import { Links } from '@/components/Links'
 import { Living } from '@/components/Living'
 import { Wordmark } from '@/components/Mark'
 import { Teeth } from '@/components/Teeth'
@@ -132,6 +133,7 @@ export default function Page() {
 
       <footer data-ground="moss" className="overflow-clip pb-8 text-[0.8125rem]">
         <p aria-hidden="true" className="over wrap giant-name ork"><Wordmark /></p>
+        <nav aria-label={footerNav} className="wrap over mt-10 mb-10"><Links /></nav>
         <div className="wrap over text-[var(--quiet)]"><p>{footer}</p></div>
       </footer>
     </div>

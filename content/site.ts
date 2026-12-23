@@ -9,9 +9,12 @@ export const company = {
 }
 
 export const meta = {
-  title: 'Ork AI Labs | Less slop. More muscle.',
+  title: 'Ork AI Labs | AI Agents, LLM Costs, Training and GEO',
+  /** What people see when somebody shares the link. */
+  share: 'Ork AI Labs | Less slop. More muscle.',
   description:
-    'Stuck AI product? Untrained team? Missing from ChatGPT’s answers? Bring us the problem. AI agents, R&D, LLM costs, team training, AI search and go-to-market.',
+    'Ork AI Labs is an AI lab for hire in Texas. We ship AI agents, cut LLM bills, train teams and help companies get named by ChatGPT. Bring us a problem.',
+  imageAlt: 'Ork AI Labs',
 }
 
 export const cta = 'Bring us a problem'
@@ -221,7 +224,7 @@ export const work: {
 export const about = {
   headline: 'Who holds the leash.',
   paragraphs: [
-    'Ork AI Labs is an independent AI lab in Texas. Ali Serag El‑Din owns it, runs it and feeds the ork.',
+    'Ork AI Labs is an independent AI lab in Cedar Park, Texas. Ali Serag El‑Din owns it, runs it and feeds the ork.',
   ],
 }
 
@@ -241,5 +244,7 @@ export const contact = { headline: 'What’s stuck?', line: 'Two lines will do.'
 export const shout = 'WAAAAGH!'
 
 export const footer = '© 2026 Ork AI Labs LLC, a Texas limited liability company. Cedar Park, Texas.'
+
+export const footerNav = 'Services in detail'
 
 export const notFound = { line: 'No page here. The ork may have sat on it.', link: 'Go to the Ork AI Labs home page' }

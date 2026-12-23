@@ -1,4 +1,5 @@
 import { SERVICE_GROUNDS, diagram, mail, pains, services } from '@/content/site'
+import { pages } from '@/content/pages'
 import { Network } from './Network'
 import { Progress } from './Progress'
 import { Teeth } from './Teeth'
@@ -32,6 +33,7 @@ export function Services() {
                   <a href={mail(s.act)} className="plain button small">{s.act}</a>
                   {'also' in s && s.also && <a href={mail(s.also)} className="plain button small">{s.also}</a>}
                 </p>
+                <p className="mt-4 flex flex-wrap gap-x-5 text-[0.9375rem]">{pages.filter((p) => p.service === s.id).map((p) => <a key={p.slug} href={`/${p.slug}`}>{p.nav}</a>)}</p>
               </div>
             </div>
           </article>

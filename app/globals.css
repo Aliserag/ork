@@ -219,3 +219,5 @@ nav[data-ink] { transition: opacity 180ms; }
 .stats.big dt { font-size: 1.0625rem; }
 /* The giant's wiring stops at the line, so nothing runs through the names. */
 .reach .solid { background: var(--color-moss); }
+
+.faq { font: 700 1.375rem/1.2 var(--font-display); }
