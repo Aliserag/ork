@@ -78,7 +78,7 @@ export const services = {
       description:
         'We build the small version first, on your real data, typos and all. You see what breaks before you pay for the big one.',
       gets: ['Working agents and R&D prototypes', 'New models pitted against the one you run today', 'A straight answer: ship it, fix it or kill it'],
-      stat: { text: 'We build evals too. Ours took first of 32 at a 2026 hackathon.', source: 'See Rancor', url: 'https://rancor.litai.ca' },
+      stat: { text: 'We build evals too. Ours took first of 32 at a 2026 hackathon.', source: 'See Rancor', url: 'https://github.com/Aliserag/Rancor' },
       act: 'Test my idea',
     },
     {
@@ -174,8 +174,7 @@ export const work: {
       ],
       pattern: 'shield',
       sources: [
-        { label: 'Rancor leaderboard', url: 'https://rancor.litai.ca' },
-        { label: 'Rancor code', url: 'https://github.com/Aliserag/Rancor' },
+        { label: 'Rancor results and code', url: 'https://github.com/Aliserag/Rancor' },
       ],
     },
     {
@@ -229,11 +228,10 @@ export const about = {
 
 /** One older win, kept to a line. */
 export const earlier = {
-  text: 'Before the lab, in 2020, Ali started CovidImpact, AI built to unlock $3B in relief for small businesses. It made the top three COVID‑19 solutions in IBM’s Call for Code.',
+  text: 'Before the lab, in 2020, Ali and a team at UBC built CovidImpact, AI to unlock $3B in relief for small businesses. It made the top three COVID‑19 solutions in IBM’s Call for Code.',
   sources: [
     { label: 'Call for Code', url: 'https://www.callforcode.org/call-for-code-announces-top-three-covid-19-solutions-headed-to-development-pipeline-at-ibm-think' },
     { label: 'Forbes Kazakhstan', url: 'https://forbes.kz/articles/kazahstantsyi_mogut_vyiigrat_200_tyis_ot_ibm' },
-    { label: 'TechRepublic', url: 'https://www.techrepublic.com/article/ibm-highlights-three-call-for-code-global-challenge-responses-to-fight-covid-19/' },
   ],
 }
 

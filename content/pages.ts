@@ -75,7 +75,7 @@ export const pages: Page[] = [
     h1: 'Generative engine optimization: get named by AI',
     answer: 'Generative engine optimization (GEO) is the work of getting your company named and cited when people ask ChatGPT, Google’s AI Overviews, Claude or Perplexity what to buy. We test what they say about you today, find out why they pick a rival, and fix the pages they read.',
     sections: [
-      { h: 'What gets you cited', p: ['Being found comes first. An October 2026 study by Mahe Chen and Nick Koudas found that every page ChatGPT cited was one its own search had already retrieved. Google says its AI features rest on its core search ranking, so a page that isn’t indexed can’t appear in them.'], list: ['One page for each question your buyers ask, with the answer in the first paragraph', 'Facts nobody else has: your tests, your numbers, your mistakes', 'The same company name and description everywhere you appear', 'Other sites that mention you when they talk about your category'] },
+      { h: 'What gets you cited', p: ['Being found comes first. An October 2026 study by Mahe Chen and Nick Koudas found that every page ChatGPT cited was one its own search had already retrieved. Google says its AI features rest on its core search ranking, so a page that isn’t indexed can’t appear in them.'], list: ['One useful page for each real problem your buyers have, with the answer in the first paragraph. Google treats a page for every wording as spam', 'Facts nobody else has: your tests, your numbers, your mistakes', 'The same company name and description everywhere you appear', 'Other sites that mention you when they talk about your category'] },
       { h: 'What doesn’t', p: ['Special files and secret markup. Google says you need neither to appear in its AI features. We publish an llms.txt because it takes minutes and helps when someone pastes a site into a chatbot. We won’t sell it to you as a strategy.'] },
       { h: 'Check your own site in five minutes', list: ['Open yoursite.com/robots.txt. If it blocks OAI-SearchBot, you can’t be shown in ChatGPT’s search answers.', 'Look for Claude-SearchBot and PerplexityBot in the same file.', 'Turn off JavaScript and reload. If your text disappears, some crawlers never see it.', 'Ask ChatGPT the question your buyers ask. Note who it names and which pages it links to.'] },
       { h: 'What you get', list: ['A map of where AI names you and where it names a rival', 'The pages and facts you’re missing, ranked by what they’re worth', 'New and rewritten pages that people and their agents can both follow', 'The same questions asked again later, so you can see what moved'] },
@@ -154,7 +154,7 @@ export const pages: Page[] = [
       { q: 'Can we just use a public benchmark to pick a model?', a: 'As a first cut, yes. Public benchmarks don’t contain your customers, your documents or your rules, so the final pick needs your own cases.' },
       { q: 'Can an AI model judge another AI model?', a: 'Yes, with care. Rancor uses three judges and publishes their reasoning, because one judge can be confidently wrong.' },
     ],
-    sources: [{ label: 'Rancor leaderboard', url: 'https://rancor.litai.ca' }, { label: 'Rancor code', url: 'https://github.com/Aliserag/Rancor' }],
+    sources: [{ label: 'Rancor results and code', url: 'https://github.com/Aliserag/Rancor' }],
     act: 'Test my idea',
   },
   {

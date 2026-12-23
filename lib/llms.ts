@@ -19,8 +19,7 @@ export const llms = () => plain([intro,
   ...groups.map(([h, slugs]) => `## ${h}\n\n${slugs.map((s) => `- [${get(s).nav}](${SITE}/${s}): ${get(s).description}`).join('\n')}\n`),
   `## Proof and open work
 
-- [Rancor leaderboard](https://rancor.litai.ca): Benchmark for discrimination in AI, first of 32 projects at the 2026 Harvest Anti-Muslim Hate Hackathon. 337 prompts, five major models, every answer published
-- [Rancor code](https://github.com/Aliserag/Rancor): The full eval, so anyone can rerun it on a new model
+- [Rancor results and code](https://github.com/Aliserag/Rancor): Benchmark for discrimination in AI, first of 32 projects at the 2026 Harvest Anti-Muslim Hate Hackathon. 337 prompts, five major models, and the full eval to rerun on a new model
 - [OpenBook code](https://github.com/Aliserag/OpenBook): Marketplace where AI agents buy data and a smart contract refunds stale deliveries. One of nine winners in The Graph's ETHOnline 2026 tracks
 - [${company.name} home page](${SITE}/): All services, the record behind them and how to get in touch
 `, `## Optional
