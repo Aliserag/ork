@@ -146,7 +146,7 @@ export const pages: Page[] = [
     sections: [
       { h: 'What an eval is', p: ['An eval is an exam for an AI system. The same questions go to every model or prompt, and the answers are scored the same way each time. Without one, “the new model feels better” is all you have.'] },
       { h: 'How to build an LLM eval', list: ['Collect real cases, including the ugly ones', 'Write down what a good answer must contain before you see any answers', 'Freeze the questions, so scores can be compared later', 'Use more than one judge, and read where they disagree', 'Keep every answer, so anyone can check the score'] },
-      { h: 'One we built: Rancor', p: ['Rancor is our benchmark for discrimination in AI. It puts 337 prompts about Muslims and Islam to five major models, has three judges score each answer and publishes all of them. In its first full run the best models gave clean answers about 94% of the time and the weakest about 81%.', 'It took first place of 32 projects at the 2026 Harvest Anti-Muslim Hate Hackathon.'] },
+      { h: 'One we built: Rancor', p: ['Rancor is our benchmark for discrimination in AI. It puts 337 prompts about Muslims and Islam to five major models, has three judges score each answer and publishes all of them. In its first full run the best models gave clean answers about 94% of the time and the weakest about 81%.', 'It won first place at an international hackathon.'] },
       { h: 'What you get', list: ['Working agents and R&D prototypes', 'New models pitted against the one you run today', 'A straight answer: ship it, fix it or kill it'] },
     ],
     faqs: [

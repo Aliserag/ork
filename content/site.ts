@@ -63,7 +63,7 @@ export const services = {
       description:
         'We build the small version first, on your real data, typos and all. You see what breaks before you pay for the big one.',
       gets: ['Working agents and R&D prototypes', 'New models pitted against the one you run today', 'A straight answer: ship it, fix it or kill it'],
-      stat: { text: 'We build evals too. Ours took first of 32 at a 2026 hackathon.', source: 'See Rancor', url: 'https://github.com/Aliserag/Rancor' },
+      stat: { text: 'We build evals too. Ours won an international hackathon.', source: 'See Rancor', url: 'https://github.com/Aliserag/Rancor' },
       act: 'Test my idea',
     },
     {
@@ -150,8 +150,8 @@ export const work: {
   intro: 'Two AI wins in 2026, plus our earlier work at SAP and Flow, from before the lab opened.',
   items: [
     {
-      name: '1st of 32',
-      text: 'at the Harvest Anti-Muslim Hate Hackathon. Rancor is our eval and benchmark for discrimination in AI. It shows where five major models fail, and publishes every answer so you can check.',
+      name: '1st place',
+      text: 'at an international hackathon. Rancor is our eval and benchmark for discrimination in AI. It shows where five major models fail, and publishes every answer so you can check.',
       stats: [
         { n: '337', t: 'test prompts' },
         { n: '5', t: 'major AI models' },
